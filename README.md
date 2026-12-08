@@ -60,10 +60,19 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 - Logotipo: el reducido no se usa por debajo de 240 px de ancho (guía de TI).
 - El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`.
 
+## Ritmo vertical
+
+Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las secciones nuevas deben usarlos en lugar de valores sueltos.
+
+- `--wc-section-gap-s`, `--wc-section-gap`, `--wc-section-gap-l`: padding vertical de cada sección (separación entre secciones), en tres pasos para variar el ritmo.
+- `--wc-block-gap`: entre bloques dentro de una sección (el contenido y su cierre).
+- `--wc-head-gap`: del titular de sección a su contenido.
+- `--wc-row-pad`: aire vertical de cada fila en listas tipo libro de cuentas.
+
 ## Movimiento
 
 - Al cargar, el titular sube línea por línea y el texto aparece después.
-- En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él. Al hacer scroll, el panel se despliega desde la celda Patrimonio hasta mostrarse completo. Si la página no tuviera recorrido de scroll suficiente, el panel se mostraría completo desde el inicio.
+- En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
 - Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
