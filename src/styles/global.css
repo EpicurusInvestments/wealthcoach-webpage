@@ -1,0 +1,115 @@
+/* Hallmark · v2.0.0 · theme: custom · idea: "todo el patrimonio reunido bajo el arco de la marca" · vibe: "editorial, sereno, preciso, marfil y verde profundo" · genre: editorial · paper: marfil #F4F3EE · accent: verde #0F6E56, dorado #C9A96E solo en detalles · faces: Instrument Serif, Inter, JetBrains Mono · hero: texto en seis columnas, el panel Patrimonio bajo el arco en las otras seis, el arco a la altura del logotipo · signature: el arco del logotipo coronando el panel Patrimonio · nav: cabecera con el logotipo reducido, sin enlaces · footer: pendiente (fase 2, solo hero) · job: prerregistro · copy: verbatim · posture: light/roman-serif/cool */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: H, el copy verbatim pesa más que la regla de una frase; se compensó con un titular grande y el aviso legal en tamaño pequeño y tono atenuado */
+/* Hallmark · dismissed F3 · la regla marcada es el reset de márgenes; el h1 del hero ya lleva text-wrap: balance en Hero.astro */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--wc-background);
+  color-scheme: light;
+  scrollbar-color: var(--wc-primary) var(--wc-surface);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--wc-background);
+  color: var(--wc-text);
+  caret-color: var(--wc-primary);
+  font-family: var(--wc-font-body);
+  font-size: var(--wc-text-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--wc-soft-green);
+  color: var(--wc-contrast);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wc-primary);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--wc-gutter), var(--wc-container));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--wc-space-4);
+  inset-block-start: var(--wc-space-4);
+  z-index: 10;
+  padding: var(--wc-space-2) var(--wc-space-4);
+  border-radius: var(--wc-radius-control);
+  background: var(--wc-contrast);
+  color: var(--wc-background);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Lenis (equivalente a lenis/dist/lenis.css) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Estado previo a la entrada animada: solo cuando hay JS y movimiento permitido.
+   Si el script no arranca, el <head> quita la clase y todo queda visible. */
+html.motion-ready [data-intro] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

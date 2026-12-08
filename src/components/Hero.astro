@@ -1,0 +1,608 @@
+---
+// Arco del logotipo (WC_O5_MAESTRO.svg, grupo «arco»), dibujado a escala de sección.
+const ARC_PATH = 'M115 255 C563 33 1086 37 1431 255 C1074 55 568 45 115 255 Z';
+
+// Datos ficticios del panel ilustrativo.
+// Activos 1,412,600 + 612,450 + 386,900 = 2,411,950; menos deudas 227,600 = 2,184,350.
+const ledger = [
+  { name: 'Cuenta de inversión', detail: 'Interactive Brokers, a tu nombre', amount: '$1,412,600' },
+  { name: 'Afore', detail: 'Retiro', amount: '$612,450' },
+  { name: 'Ahorro y efectivo', detail: 'Dos cuentas', amount: '$386,900' },
+  { name: 'Deudas', detail: 'Auto y tarjeta de crédito', amount: '−$227,600' },
+];
+
+const mix = [
+  { label: 'Inversión', share: 59, tone: 'primary' },
+  { label: 'Retiro', share: 25, tone: 'soft' },
+  { label: 'Efectivo', share: 16, tone: 'accent' },
+];
+
+const goals = [
+  { name: 'Fondo de emergencia', progress: 78, detail: '$117,000 de $150,000' },
+  { name: 'Enganche, 2029', progress: 41, detail: '$328,000 de $800,000' },
+];
+---
+
+<section class="hero wrap" aria-labelledby="hero-title" data-hero>
+  <div class="hero__head">
+    <p class="hero__eyebrow" data-intro>WealthCoach by Epicurus</p>
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__line"><span class="hero__line-inner" data-intro>Todo tu patrimonio en orden.</span></span>{' '}
+      <span class="hero__line"><span class="hero__line-inner" data-intro>Tu inversión, acompañada.</span></span>
+    </h1>
+  </div>
+
+  <div class="hero__body">
+    <p class="hero__lede" data-intro>
+      Un asesor en inversiones independiente te acompaña, con tu cuenta a tu nombre en Interactive Brokers. La app
+      WealthCoach ordena tus cuentas, deudas y metas en un solo lugar.
+    </p>
+    <div class="hero__actions" data-intro>
+      <a class="btn btn--primary" href="#prerregistro">Quiero mi lugar</a>
+      <a class="btn btn--secondary" href="#como-funciona">Ver cómo funciona</a>
+    </div>
+    <p class="hero__note" data-intro>
+      Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta. El prerregistro no implica la apertura de
+      una cuenta ni la contratación de servicios.
+    </p>
+  </div>
+
+  <div class="hero__visual">
+    <svg class="hero__arc" viewBox="95 84 1356 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-intro>
+      <defs>
+        <linearGradient id="hero-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+          <stop class="hero__arc-stop hero__arc-stop--1" offset="0"></stop>
+          <stop class="hero__arc-stop hero__arc-stop--2" offset="0.52"></stop>
+          <stop class="hero__arc-stop hero__arc-stop--3" offset="1"></stop>
+        </linearGradient>
+      </defs>
+      <path d={ARC_PATH} fill="url(#hero-arc-gradient)"></path>
+    </svg>
+
+    <figure class="panel" aria-label="Ilustración del panel Patrimonio de la app WealthCoach, con datos ficticios" data-intro>
+      <div class="panel__grid">
+        <div class="cell cell--total">
+          <div class="cell__top">
+            <p class="panel__title">Patrimonio</p>
+            <p class="panel__tag">Ilustrativo: datos ficticios</p>
+          </div>
+          <p class="figure"><span>$2,184,350</span> <span class="figure__unit">MXN</span></p>
+          <p class="cell__meta">Patrimonio neto</p>
+          <div class="mix" role="img" aria-label="Distribución de tus activos: inversión 59%, retiro 25%, efectivo 16%">
+            {mix.map((item) => <span class={`mix__seg mix__seg--${item.tone}`} style={`--share: ${item.share}`} />)}
+          </div>
+          <ul class="legend">
+            {
+              mix.map((item) => (
+                <li class={`legend__item legend__item--${item.tone}`}>
+                  <span>{item.label}</span>
+                  <span class="data">{item.share}%</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="cell cell--ledger">
+          <p class="cell__label">Cuentas y deudas</p>
+          <ul class="rows">
+            {
+              ledger.map((entry) => (
+                <li class="row">
+                  <span class="row__name">
+                    {entry.name}
+                    <span class="row__detail">{entry.detail}</span>
+                  </span>
+                  <span class="data">{entry.amount}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="cell cell--goals">
+          <p class="cell__label">Metas</p>
+          <ul class="goals">
+            {
+              goals.map((goal) => (
+                <li class="goal">
+                  <span class="goal__name">{goal.name}</span>
+                  <span class="goal__track">
+                    <span class="goal__fill" style={`--progress: ${goal.progress}`} data-progress={goal.progress} />
+                  </span>
+                  <span class="goal__detail">{goal.detail}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-space-7);
+    /* Móvil: arranque corto bajo el logotipo; el escritorio redefine el padding más abajo. */
+    padding-block: var(--wc-space-3) var(--wc-space-10);
+  }
+
+  .hero__eyebrow {
+    margin-block-end: var(--wc-space-4);
+    color: var(--wc-primary);
+    font-size: var(--wc-text-sm);
+    font-weight: 500;
+  }
+
+  .hero__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-display);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.012em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: clip;
+    padding-block-end: 0.06em;
+  }
+
+  .hero__line-inner {
+    display: block;
+  }
+
+  .hero__lede {
+    max-width: 42ch;
+    font-size: var(--wc-text-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wc-space-3);
+    margin-block-start: var(--wc-space-7);
+  }
+
+  .hero__note {
+    max-width: 48ch;
+    margin-block-start: var(--wc-space-5);
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* Botones */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding-inline: var(--wc-space-6);
+    border: 1px solid transparent;
+    border-radius: var(--wc-radius-control);
+    font-size: var(--wc-text-base);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition:
+      background-color var(--wc-duration-fast) var(--wc-ease-out),
+      border-color var(--wc-duration-fast) var(--wc-ease-out),
+      color var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--wc-primary);
+    outline-offset: 3px;
+    transition: none;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn--primary {
+    background: var(--wc-primary);
+    color: var(--wc-background);
+  }
+
+  .btn--primary:hover {
+    background: var(--wc-contrast);
+  }
+
+  .btn--secondary {
+    border-color: var(--wc-line-strong);
+    background: transparent;
+    color: var(--wc-contrast);
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--wc-primary);
+    background: var(--wc-surface);
+  }
+
+
+  /* Visual: arco + panel */
+  .hero__visual {
+    min-width: 0;
+    margin-block-start: var(--wc-space-7);
+  }
+
+  .hero__arc {
+    width: 100%;
+    height: auto;
+    margin-block-end: var(--wc-space-2);
+    padding-inline: var(--wc-space-3);
+  }
+
+  .hero__arc-stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .hero__arc-stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .hero__arc-stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+
+  .panel {
+    min-width: 0;
+  }
+
+  .panel__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    overflow: clip;
+    border: 1px solid var(--wc-line);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-line);
+  }
+
+  .cell {
+    min-width: 0;
+    padding: var(--wc-space-5);
+    background: var(--wc-paper);
+  }
+
+  .cell__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wc-space-3);
+    margin-block-end: var(--wc-space-4);
+  }
+
+  .panel__title {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .panel__tag {
+    padding: var(--wc-space-1) var(--wc-space-3);
+    border: 1px solid var(--wc-accent);
+    border-radius: 999px;
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-xs);
+    line-height: 1.3;
+  }
+
+  .cell__label {
+    margin-block-end: var(--wc-space-3);
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+  }
+
+  .cell__meta {
+    margin-block-start: var(--wc-space-1);
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+  }
+
+  .figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--wc-space-2);
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-data);
+    font-size: var(--wc-text-figure);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .figure__unit {
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+    letter-spacing: 0;
+  }
+
+  .data {
+    font-family: var(--wc-font-data);
+    font-size: var(--wc-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Distribución */
+  .mix {
+    display: flex;
+    gap: var(--wc-space-1);
+    height: 10px;
+    margin-block-start: var(--wc-space-5);
+  }
+
+  .mix__seg {
+    flex: var(--share) 1 0;
+    border-radius: 2px;
+    background: var(--tone);
+  }
+
+  .mix__seg--primary,
+  .legend__item--primary {
+    --tone: var(--wc-primary);
+  }
+
+  .mix__seg--soft,
+  .legend__item--soft {
+    --tone: var(--wc-soft-green);
+  }
+
+  .mix__seg--accent,
+  .legend__item--accent {
+    --tone: var(--wc-accent);
+  }
+
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wc-space-3);
+    margin: var(--wc-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--wc-text-sm);
+  }
+
+  .legend__item {
+    display: grid;
+    gap: 2px;
+    padding-block-start: var(--wc-space-2);
+    border-block-start: 2px solid var(--tone);
+  }
+
+  /* Cuentas y deudas */
+  .rows,
+  .goals {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wc-space-4);
+    padding-block: var(--wc-space-2);
+    border-block-start: 1px solid var(--wc-line);
+  }
+
+  .row:first-child {
+    border-block-start: 0;
+    padding-block-start: 0;
+  }
+
+  .row:last-child {
+    padding-block-end: 0;
+  }
+
+  .row__name {
+    display: grid;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+
+  .row__detail {
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-xs);
+  }
+
+  /* Metas */
+  .goals {
+    display: grid;
+    gap: var(--wc-space-4);
+  }
+
+  .goal {
+    display: grid;
+    gap: var(--wc-space-2);
+    font-size: var(--wc-text-sm);
+  }
+
+  .goal__track {
+    display: block;
+    height: 6px;
+    overflow: clip;
+    border-radius: 3px;
+    background: var(--wc-track);
+  }
+
+  .goal__fill {
+    display: block;
+    height: 100%;
+    background: var(--wc-primary);
+    transform: scaleX(calc(var(--progress) / 100));
+    transform-origin: left center;
+  }
+
+  .goal__detail {
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 479.98px) {
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .cell {
+      padding: var(--wc-space-5) var(--wc-space-6);
+    }
+
+    .goals {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+    }
+  }
+
+  /* Escritorio: texto a la izquierda; arco y panel a la derecha, el arco a la altura del logotipo. */
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        'head visual'
+        'body visual';
+      column-gap: clamp(var(--wc-space-8), 6vw, var(--wc-space-10));
+      row-gap: var(--wc-space-7);
+      padding-block: var(--wc-space-6) var(--wc-space-8);
+    }
+
+    .hero__head {
+      grid-area: head;
+    }
+
+    .hero__body {
+      grid-area: body;
+    }
+
+    .hero__visual {
+      grid-area: visual;
+      margin-block-start: calc(-1 * var(--wc-space-9));
+    }
+
+    .hero__title {
+      font-size: clamp(3rem, 1rem + 3.6vw, 5rem);
+      text-wrap: balance;
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const { gsap, ScrollTrigger, reduced } = initMotion();
+
+  if (hero && !reduced) {
+    const root = document.documentElement;
+    const panel = hero.querySelector<HTMLElement>('.panel')!;
+    const firstCell = hero.querySelector<HTMLElement>('.cell--total')!;
+    const radius = getComputedStyle(root).getPropertyValue('--wc-radius-panel').trim();
+    const ARC_HIDDEN = 'inset(0% 100% 0% 0%)';
+    const ARC_SHOWN = 'inset(0% 0% 0% 0%)';
+    // Recorrido mínimo de scroll para que el despliegue del panel tenga sentido.
+    const MIN_SCROLL_ROOM = 160;
+    let introPlayed = false;
+
+    const goalProgress = (_i: number, el: HTMLElement) => Number(el.dataset.progress) / 100;
+
+    const mm = gsap.matchMedia();
+    mm.add(
+      { desktop: '(min-width: 960px)', mobile: '(max-width: 959.98px)' },
+      (context) => {
+        const { desktop } = context.conditions as { desktop: boolean; mobile: boolean };
+
+        // Entrada al cargar: titular, texto y (en escritorio) el arco y el panel. Solo se reproduce una vez.
+        const intro = gsap.timeline({
+          defaults: { ease: 'expo.out' },
+          paused: introPlayed,
+          onComplete: () => {
+            root.dataset.intro = 'done';
+          },
+        });
+        intro
+          .fromTo('.hero__eyebrow', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0)
+          .fromTo('.hero__line-inner', { autoAlpha: 1, yPercent: 108 }, { yPercent: 0, duration: 1.2, stagger: 0.12 }, 0.1)
+          .fromTo(
+            ['.hero__lede', '.hero__actions', '.hero__note'],
+            { autoAlpha: 0, y: 16 },
+            { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08 },
+            0.5,
+          );
+
+        if (desktop) {
+          intro
+            .fromTo('.hero__arc', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
+            .fromTo('.panel', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.7)
+            .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.2, ease: 'power3.inOut' }, 1)
+            .fromTo('.goal__fill', { scaleX: 0 }, { scaleX: goalProgress, duration: 1.2, stagger: 0.15, ease: 'power3.out' }, 1.2);
+
+          // Al hacer scroll, el panel se despliega bajo el arco: de la celda Patrimonio al panel completo.
+          // Sin recorrido de scroll suficiente se queda completo, para no dejar contenido inalcanzable.
+          if (ScrollTrigger.maxScroll(window) > MIN_SCROLL_ROOM) {
+            gsap.fromTo(
+              panel,
+              { clipPath: () => `inset(0px 0px ${panel.offsetHeight - firstCell.offsetHeight - 1}px 0px round ${radius})` },
+              {
+                clipPath: `inset(0px 0px 0px 0px round ${radius})`,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: hero,
+                  start: 'top top',
+                  end: () => `+=${Math.min(420, ScrollTrigger.maxScroll(window))}`,
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
+        } else {
+          // En móvil el arco y el panel están bajo el pliegue: se revelan con el scroll.
+          gsap
+            .timeline({ scrollTrigger: { trigger: '.hero__visual', start: 'top 92%', end: 'top 40%', scrub: 0.6 } })
+            .fromTo('.hero__arc', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0)
+            .fromTo('.panel', { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: 'none' }, 0.15)
+            .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0.45);
+
+          gsap.fromTo(
+            '.goal__fill',
+            { scaleX: 0 },
+            {
+              scaleX: goalProgress,
+              ease: 'none',
+              stagger: 0.15,
+              scrollTrigger: { trigger: '.cell--goals', start: 'top 92%', end: 'top 60%', scrub: 0.6 },
+            },
+          );
+        }
+
+        if (introPlayed) intro.progress(1);
+        introPlayed = true;
+      },
+      hero,
+    );
+  } else {
+    document.documentElement.dataset.intro = 'done';
+  }
+</script>
