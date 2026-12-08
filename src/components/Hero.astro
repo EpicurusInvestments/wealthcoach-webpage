@@ -511,17 +511,12 @@ const goals = [
   import { initMotion } from '../lib/motion';
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const { gsap, ScrollTrigger, reduced } = initMotion();
+  const { gsap, reduced } = initMotion();
 
   if (hero && !reduced) {
     const root = document.documentElement;
-    const panel = hero.querySelector<HTMLElement>('.panel')!;
-    const firstCell = hero.querySelector<HTMLElement>('.cell--total')!;
-    const radius = getComputedStyle(root).getPropertyValue('--wc-radius-panel').trim();
     const ARC_HIDDEN = 'inset(0% 100% 0% 0%)';
     const ARC_SHOWN = 'inset(0% 0% 0% 0%)';
-    // Recorrido mínimo de scroll para que el despliegue del panel tenga sentido.
-    const MIN_SCROLL_ROOM = 160;
     let introPlayed = false;
 
     const goalProgress = (_i: number, el: HTMLElement) => Number(el.dataset.progress) / 100;
@@ -554,28 +549,16 @@ const goals = [
           intro
             .fromTo('.hero__arc', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
             .fromTo('.panel', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.7)
+            // Bajo la celda Patrimonio, cuentas y metas se despliegan una tras otra, por tiempo y no por scroll:
+            // el panel queda completo antes de que haga falta bajar.
+            .fromTo(
+              ['.cell--ledger', '.cell--goals'],
+              { clipPath: 'inset(0% 0% 100% 0%)' },
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, stagger: 0.12, ease: 'power3.out', clearProps: 'clipPath' },
+              0.95,
+            )
             .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.2, ease: 'power3.inOut' }, 1)
-            .fromTo('.goal__fill', { scaleX: 0 }, { scaleX: goalProgress, duration: 1.2, stagger: 0.15, ease: 'power3.out' }, 1.2);
-
-          // Al hacer scroll, el panel se despliega bajo el arco: de la celda Patrimonio al panel completo.
-          // Sin recorrido de scroll suficiente se queda completo, para no dejar contenido inalcanzable.
-          if (ScrollTrigger.maxScroll(window) > MIN_SCROLL_ROOM) {
-            gsap.fromTo(
-              panel,
-              { clipPath: () => `inset(0px 0px ${panel.offsetHeight - firstCell.offsetHeight - 1}px 0px round ${radius})` },
-              {
-                clipPath: `inset(0px 0px 0px 0px round ${radius})`,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: hero,
-                  start: 'top top',
-                  end: () => `+=${Math.min(420, ScrollTrigger.maxScroll(window))}`,
-                  scrub: 0.6,
-                  invalidateOnRefresh: true,
-                },
-              },
-            );
-          }
+            .fromTo('.goal__fill', { scaleX: 0 }, { scaleX: goalProgress, duration: 1.2, stagger: 0.15, ease: 'power3.out' }, 1.3);
         } else {
           // En móvil el arco y el panel están bajo el pliegue: se revelan con el scroll.
           gsap
