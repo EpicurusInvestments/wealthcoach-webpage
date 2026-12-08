@@ -17,6 +17,7 @@
   --wc-line: color-mix(in oklab, var(--wc-text) 13%, var(--wc-background));
   --wc-line-strong: color-mix(in oklab, var(--wc-primary) 45%, var(--wc-background));
   --wc-track: color-mix(in oklab, var(--wc-surface) 70%, var(--wc-text) 6%);
+  --wc-tint: color-mix(in oklab, var(--wc-soft-green) 30%, var(--wc-paper));
 
   /* Degradado del arco: #84D6B9 → #0F6E56 → #022B1A */
   --wc-arc-1: var(--wc-soft-green);

@@ -46,9 +46,14 @@ src/
   components/Hero.astro
   components/Problema.astro
   components/Diferenciadores.astro
-  pages/index.astro   Monta Hero, Problema y Diferenciadores
+  components/ComoFunciona.astro
+  components/Funciones.astro
+  styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
+  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona y Funciones
 tests/hero.spec.ts    Pruebas de Playwright del Hero
 tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
+tests/pasos-funciones.spec.ts  Pruebas de Cómo funciona y Funciones
+tests/helpers.ts      Utilidades compartidas de las pruebas
 ```
 
 Los recursos de marca originales están en `_marca/` (ignorada por git).
@@ -74,14 +79,16 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Al cargar, el titular sube línea por línea y el texto aparece después.
 - En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
-- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha.
+- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
 
 ## Cumplimiento
 
 - El CTA es de prerregistro, nunca "crear cuenta".
 - Sin "gratis", "seguro", "garantizado", "sin riesgo" ni promesas de rendimiento. Hay una prueba que lo verifica.
-- Sin logos de terceros. El panel Patrimonio usa datos ficticios y lleva la etiqueta "Ilustrativo: datos ficticios".
+- Sin logos de terceros. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
+- El mockup de Portafolio muestra solo valor y peso de cada posición: sin P&L ni rendimientos. Hay una prueba que lo verifica.
+- Cómo funciona no promete plazos de apertura.
 
 ## Lint de diseño (Hallmark, manual)
 

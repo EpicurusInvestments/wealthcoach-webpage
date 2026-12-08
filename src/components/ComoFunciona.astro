@@ -1,0 +1,272 @@
+---
+const steps = [
+  {
+    title: 'Valida tu identidad.',
+    text: 'Desde tu celular: identificación, selfie y prueba de vida. Respondes el cuestionario que define tu perfil de inversionista.',
+  },
+  {
+    title: 'Revisamos tu expediente.',
+    text: 'Las áreas Financiera, Legal y PLD/FT lo revisan al mismo tiempo.',
+  },
+  {
+    title: 'Abres tu cuenta en Interactive Brokers.',
+    text: 'A tu nombre. IBKR te pide confirmar, firmas sus contratos y la fondeas desde tu banco.',
+  },
+  {
+    title: 'Firmas con Epicurus y empieza el acompañamiento.',
+    text: 'Firmas en línea los documentos de Epicurus y tu asesor te acompaña.',
+  },
+];
+
+const documents = [
+  'INE o pasaporte',
+  'Constancia de Situación Fiscal',
+  'Comprobante de domicilio',
+  'Estado de cuenta con cuenta y CLABE (o SWIFT) visibles',
+];
+---
+
+<section id="como-funciona" class="como" aria-labelledby="como-title" data-como>
+  <div class="wrap">
+    <h2 id="como-title" class="como__title">Empezar es simple. En cuatro pasos.</h2>
+
+    <div class="steps">
+      <span class="steps__track" aria-hidden="true"></span>
+      <ol class="steps__list">
+        {
+          steps.map((step, index) => (
+            <li class="step">
+              <span class="step__number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <div class="step__body">
+                <h3 class="step__title">{step.title}</h3>
+                <p class="step__text">{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="docs">
+      <h3 class="docs__title">Qué necesitas a la mano</h3>
+      <ul class="docs__list">
+        {documents.map((doc) => <li class="docs__item">{doc}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .como {
+    padding-block: var(--wc-section-gap);
+  }
+
+  .como__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Pasos: una sola línea los une; en móvil corre en vertical junto a los números. */
+  .steps {
+    --step-number: 2.5rem;
+    position: relative;
+    margin-block-start: var(--wc-head-gap);
+  }
+
+  .steps__track {
+    position: absolute;
+    inset-block: var(--wc-space-2);
+    inset-inline-start: calc(var(--step-number) / 2);
+    width: 1px;
+    background: var(--wc-line-strong);
+  }
+
+  .steps__list {
+    display: grid;
+    row-gap: var(--wc-block-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--step-number) minmax(0, 1fr);
+    align-content: start;
+    column-gap: var(--wc-space-5);
+  }
+
+  .step__number {
+    display: grid;
+    place-items: center;
+    width: var(--step-number);
+    height: var(--step-number);
+    border: 1px solid var(--wc-line-strong);
+    border-radius: 50%;
+    background: var(--wc-background);
+    color: var(--wc-primary);
+    font-family: var(--wc-font-data);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .step__body {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-2);
+    padding-block-start: var(--wc-space-1);
+  }
+
+  .step__title {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .step__text {
+    max-width: 52ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Qué necesitas a la mano */
+  .docs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-space-5);
+    margin-block-start: var(--wc-block-gap);
+    padding: var(--wc-space-7) var(--wc-space-5);
+    border: 1px solid var(--wc-line);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-paper);
+  }
+
+  .docs__title {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .docs__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs__item {
+    padding-block: var(--wc-space-3);
+    border-block-start: 1px solid var(--wc-line);
+    line-height: 1.5;
+  }
+
+  .docs__item:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  @media (min-width: 640px) {
+    .docs {
+      padding: var(--wc-space-8) var(--wc-space-7);
+    }
+
+    .docs__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+    }
+
+    .docs__item:nth-child(2) {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+  }
+
+  /* Escritorio: los cuatro pasos en fila, la línea corre en horizontal por los números. */
+  @media (min-width: 960px) {
+    .steps__track {
+      inset-block: calc(var(--step-number) / 2) auto;
+      inset-inline: 0;
+      width: auto;
+      height: 1px;
+    }
+
+    .steps__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+    }
+
+    .step {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--wc-space-5);
+    }
+
+    .step__body {
+      padding-block-start: 0;
+    }
+
+    .docs {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+      padding: var(--wc-space-8) var(--wc-space-9);
+    }
+
+    .docs__title {
+      grid-column: 1 / span 4;
+    }
+
+    .docs__list {
+      grid-column: 5 / -1;
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-como]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: la línea que une los pasos se traza y cada paso aparece cuando la línea llega a él. Una vez.
+  if (section && !reduced) {
+    const done = () => {
+      section.dataset.revealed = 'done';
+    };
+    const mm = gsap.matchMedia();
+    mm.add({ desktop: '(min-width: 960px)', mobile: '(max-width: 959.98px)' }, (context) => {
+      const { desktop } = context.conditions as { desktop: boolean; mobile: boolean };
+      const hidden = desktop ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 100% 0%)';
+      if (section.dataset.revealed === 'done') return;
+
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: section.querySelector('.steps'), start: 'top 78%', once: true },
+          onComplete: done,
+        })
+        .fromTo('.steps__track', { clipPath: hidden }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power2.inOut' }, 0)
+        .fromTo(
+          '.step',
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.28, ease: 'expo.out' },
+          0.1,
+        );
+    }, section);
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>

@@ -1,28 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-
-const SHOTS = 'tests/screenshots';
-const FORBIDDEN = ['gratis', 'seguro', 'garantizado', 'sin riesgo', 'crear cuenta'];
-
-// Lleva la sección a la vista y espera a que termine su revelado (o a que se marque sin animación).
-async function revealSection(page: Page, selector: string) {
-  const section = page.locator(selector);
-  await section.scrollIntoViewIfNeeded();
-  await expect(section).toHaveAttribute('data-revealed', 'done', { timeout: 10_000 });
-  await page.evaluate(() => document.fonts.ready);
-  return section;
-}
-
-async function expectNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-}
-
-async function expectNoForbiddenTerms(page: Page, selector: string) {
-  const text = (await page.locator(selector).innerText()).toLowerCase();
-  for (const word of FORBIDDEN) {
-    expect(text, `no debe aparecer «${word}» en ${selector}`).not.toContain(word);
-  }
-}
+import { test, expect } from '@playwright/test';
+import { SHOTS, revealSection, expectNoHorizontalOverflow, expectNoForbiddenTerms } from './helpers';
 
 test.describe('El problema', () => {
   test('muestra el titular, el cuerpo y el cierre', async ({ page }) => {

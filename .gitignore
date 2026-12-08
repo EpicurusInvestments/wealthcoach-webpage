@@ -5,6 +5,7 @@ dist/
 .agents/
 skills-lock.json
 _marca/
+_refs/
 .vercel/
 .env
 *.log
