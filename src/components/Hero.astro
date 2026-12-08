@@ -478,12 +478,16 @@ const goals = [
   @media (min-width: 960px) {
     .hero {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: auto 1fr;
+      /* El panel es más alto que el texto: las filas vacías de arriba y abajo reparten lo que sobra,
+         y la columna de texto queda centrada en bloque frente al panel. */
+      grid-template-rows: 1fr auto auto 1fr;
       grid-template-areas:
+        '. visual'
         'head visual'
-        'body visual';
+        'body visual'
+        '. visual';
       column-gap: clamp(var(--wc-space-8), 6vw, var(--wc-space-10));
-      row-gap: var(--wc-space-7);
+      row-gap: 0;
       padding-block: var(--wc-space-6) var(--wc-space-8);
     }
 
@@ -493,6 +497,7 @@ const goals = [
 
     .hero__body {
       grid-area: body;
+      margin-block-start: var(--wc-space-7);
     }
 
     .hero__visual {
