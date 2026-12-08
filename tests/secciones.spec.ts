@@ -104,18 +104,19 @@ test.describe('Diferenciadores', () => {
 });
 
 test.describe('Movimiento', () => {
-  test('el panel del Hero se despliega con el scroll en escritorio', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'El despliegue por scroll del panel es de escritorio');
+  test('el panel del Hero queda completo poco después de cargar, sin necesidad de scroll', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'En escritorio el panel se despliega al cargar; en móvil, con el scroll');
     await page.goto('/');
-    await page.waitForFunction(() => document.documentElement.dataset.intro === 'done');
 
-    // El navegador normaliza el recorte completo a «inset(0px round …)»; recortado, lleva el inset inferior.
-    const fullyOpen = /^inset\(0px round /;
-    const clip = () => page.locator('.panel').evaluate((el) => getComputedStyle(el).clipPath);
-    expect(await clip()).not.toMatch(fullyOpen);
-
-    await page.mouse.wheel(0, 700);
-    await expect.poll(clip, { timeout: 5_000 }).toMatch(fullyOpen);
+    // Revelado por tiempo: a los 2 s de cargar, todas las celdas están completas y sin haber hecho scroll.
+    await page.waitForTimeout(2_000);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const cells = await page.locator('.panel .cell').evaluateAll((els) =>
+      els.map((el) => ({ clip: getComputedStyle(el).clipPath, opacity: getComputedStyle(el).opacity })),
+    );
+    expect(cells).toHaveLength(3);
+    for (const cell of cells) expect(cell).toEqual({ clip: 'none', opacity: '1' });
+    expect(await page.locator('.panel').evaluate((el) => getComputedStyle(el).clipPath)).toBe('none');
   });
 
   test('con movimiento reducido todo el contenido queda visible sin animar', async ({ page }) => {
