@@ -69,7 +69,7 @@ const options = [
 
 <style>
   .dif {
-    padding-block: var(--wc-section-gap-l) var(--wc-section-gap);
+    padding-block: var(--wc-section-gap);
     background: var(--wc-surface);
   }
 
@@ -87,7 +87,7 @@ const options = [
 
   /* Motivos: filas sobre una línea, como un libro de cuentas. */
   .reasons {
-    margin: var(--wc-space-8) 0 0;
+    margin: var(--wc-head-gap) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -97,7 +97,7 @@ const options = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--wc-space-3);
-    padding-block: var(--wc-space-7);
+    padding-block: var(--wc-row-pad);
   }
 
   .reason__rule {
@@ -138,7 +138,7 @@ const options = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--wc-space-5);
-    margin-block-start: var(--wc-space-9);
+    margin-block-start: var(--wc-block-gap);
     padding: var(--wc-space-7) var(--wc-space-5);
     border: 1px solid var(--wc-line);
     border-radius: var(--wc-radius-panel);
@@ -193,7 +193,6 @@ const options = [
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--wc-space-6);
       align-items: baseline;
-      padding-block: var(--wc-space-8);
     }
 
     .reason__number {

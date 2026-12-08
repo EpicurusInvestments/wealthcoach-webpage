@@ -50,10 +50,16 @@
   --wc-space-9: 64px;
   --wc-space-10: 96px;
 
-  /* Separación entre secciones: tres pasos para variar el ritmo de la página */
-  --wc-section-gap-s: clamp(72px, 4rem + 3vw, 128px);
-  --wc-section-gap: clamp(88px, 5rem + 4.4vw, 160px);
-  --wc-section-gap-l: clamp(104px, 6rem + 6vw, 200px);
+  /* Ritmo vertical. Separación entre secciones (padding de cada sección): tres pasos para variar el ritmo.
+     A 1440 px: s 77, base 99, l 122. A 390 px: s 56, base 68, l 80. */
+  --wc-section-gap-s: clamp(56px, 3rem + 2vw, 88px);
+  --wc-section-gap: clamp(64px, 3.5rem + 3vw, 112px);
+  --wc-section-gap-l: clamp(72px, 4rem + 4vw, 136px);
+  /* Dentro de una sección: entre bloques (contenido y cierre), del titular a su contenido y el aire de cada fila.
+     A 1440 px: 61, 40 y 33. A 390 px: 40, 28 y 24. */
+  --wc-block-gap: clamp(40px, 2rem + 2vw, 72px);
+  --wc-head-gap: clamp(28px, 1.25rem + 1.4vw, 40px);
+  --wc-row-pad: clamp(24px, 1rem + 1.2vw, 36px);
 
   /* Forma */
   --wc-radius-control: 6px;
