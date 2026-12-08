@@ -42,9 +42,13 @@ src/
   styles/global.css   Base, foco, selección, Lenis y sello de Hallmark
   layouts/Base.astro  <head>, SEO es-MX, favicon, manifest, cabecera y <main>
   lib/motion.ts       Lenis + GSAP/ScrollTrigger; respeta prefers-reduced-motion
+  lib/brand.ts        Trazo del arco del logotipo, compartido por las secciones
   components/Hero.astro
-  pages/index.astro   Solo monta el Hero
-tests/hero.spec.ts    Pruebas de Playwright
+  components/Problema.astro
+  components/Diferenciadores.astro
+  pages/index.astro   Monta Hero, Problema y Diferenciadores
+tests/hero.spec.ts    Pruebas de Playwright del Hero
+tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
 ```
 
 Los recursos de marca originales están en `_marca/` (ignorada por git).
@@ -59,8 +63,9 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 ## Movimiento
 
 - Al cargar, el titular sube línea por línea y el texto aparece después.
-- En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él. Con suficiente recorrido de scroll, el panel se despliega desde la celda Patrimonio hasta mostrarse completo. Si la página no tiene ese recorrido (hoy, con solo el Hero), el panel se muestra completo desde el inicio.
+- En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él. Al hacer scroll, el panel se despliega desde la celda Patrimonio hasta mostrarse completo. Si la página no tuviera recorrido de scroll suficiente, el panel se mostraría completo desde el inicio.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
+- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
 
 ## Cumplimiento
@@ -74,7 +79,7 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 Hallmark se usa solo a mano; no hay ningún hook instalado. Con el sitio servido por `npm run preview`:
 
 ```sh
-node .claude/skills/hallmark/scripts/sloplint.mjs src --genre editorial --render --stage hero --url http://localhost:4321/
+node .claude/skills/hallmark/scripts/sloplint.mjs src --genre editorial --render --url http://localhost:4321/
 ```
 
 El modo `--render` necesita `puppeteer-core` (variable `HALLMARK_PUPPETEER` con la carpeta donde está instalado) y un Chrome o Chromium (`CHROME_PATH`; sirve el de Playwright).
