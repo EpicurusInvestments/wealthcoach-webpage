@@ -27,10 +27,11 @@ const movements = [
 ];
 
 // Solo valor y peso de cada posición: sin P&L ni rendimientos.
+// Las tres principales de la cuenta de inversión de MX$1,412,600 (valor = peso × cuenta, redondeado).
 const positions = [
-  { ticker: 'VOO', name: 'Vanguard S&P 500 ETF', value: '$451,725', weight: '22%' },
-  { ticker: 'QQQ', name: 'Invesco QQQ Trust', value: '$348,740', weight: '17%' },
-  { ticker: 'AAPL', name: 'Apple Inc.', value: '$200,250', weight: '10%' },
+  { ticker: 'VOO', name: 'Vanguard S&P 500 ETF', value: 'MX$310,770', weight: '22%' },
+  { ticker: 'QQQ', name: 'Invesco QQQ Trust', value: 'MX$240,140', weight: '17%' },
+  { ticker: 'AAPL', name: 'Apple Inc.', value: 'MX$141,260', weight: '10%' },
 ];
 
 const services = [
@@ -201,7 +202,7 @@ const services = [
                     <span class="mock__num position__ticker">{position.ticker}</span>
                     <span class="mock__sub">{position.name}</span>
                   </span>
-                  <span class="mock__num" role="cell">
+                  <span class="mock__num position__value" role="cell">
                     {position.value}
                   </span>
                   <span class="mock__num position__weight" role="cell">

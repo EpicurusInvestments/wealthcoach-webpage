@@ -111,6 +111,8 @@ test.describe('Funciones del producto', () => {
 
     for (const ticker of ['VOO', 'QQQ', 'AAPL']) expect(text).toContain(ticker);
     await expect(portfolio.locator('.position__weight')).toHaveText(['22%', '17%', '10%']);
+    // Valores en pesos, a escala de la cuenta de IBKR que muestra Patrimonio (MX$1,412,600).
+    await expect(portfolio.locator('.position__value')).toHaveText(['MX$310,770', 'MX$240,140', 'MX$141,260']);
 
     for (const term of ['p&l', 'rendimiento', 'ganancia', 'pérdida', 'plusvalía']) {
       expect(text.toLowerCase(), `no debe aparecer «${term}»`).not.toContain(term);
