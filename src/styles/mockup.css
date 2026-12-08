@@ -1,0 +1,178 @@
+/* Mini-mockups de la app: el lenguaje del panel Patrimonio del Hero, en versión compacta.
+   Papel, líneas finas, títulos en serif y cifras en JetBrains Mono. Siempre con datos ficticios. */
+.mock {
+  min-width: 0;
+  padding: var(--wc-space-5);
+  border: 1px solid var(--wc-line);
+  border-radius: var(--wc-radius-panel);
+  background: var(--wc-paper);
+  font-size: var(--wc-text-sm);
+  line-height: 1.4;
+}
+
+.mock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-space-2) var(--wc-space-3);
+  margin-block-end: var(--wc-space-4);
+}
+
+.mock__title {
+  color: var(--wc-contrast);
+  font-family: var(--wc-font-heading);
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.mock__tag {
+  padding: 2px var(--wc-space-3);
+  border: 1px solid var(--wc-accent);
+  border-radius: 999px;
+  color: var(--wc-text-muted);
+  font-size: var(--wc-text-xs);
+  line-height: 1.4;
+}
+
+.mock__label {
+  color: var(--wc-text-muted);
+  font-size: var(--wc-text-xs);
+}
+
+.mock__num {
+  color: var(--wc-contrast);
+  font-family: var(--wc-font-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mock__num--lg {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.mock__num--md {
+  font-size: 1rem;
+}
+
+/* Cifras en fila: etiqueta arriba, número abajo */
+.mock__stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: var(--wc-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock__stat {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Filas tipo libro de cuentas */
+.mock__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-space-3);
+  padding-block: var(--wc-space-2);
+  border-block-start: 1px solid var(--wc-line);
+}
+
+.mock__row-name {
+  display: grid;
+  min-width: 0;
+}
+
+.mock__sub {
+  overflow: hidden;
+  color: var(--wc-text-muted);
+  font-size: var(--wc-text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mock__chip {
+  display: inline-block;
+  padding: 2px var(--wc-space-2);
+  border-radius: 999px;
+  background: var(--wc-tint);
+  color: var(--wc-contrast);
+  font-size: var(--wc-text-xs);
+  line-height: 1.4;
+}
+
+/* Barra de distribución y su leyenda */
+.mock__bar {
+  display: flex;
+  gap: var(--wc-space-1);
+  height: 8px;
+}
+
+.mock__seg {
+  flex: var(--share) 1 0;
+  border-radius: 2px;
+  background: var(--tone);
+}
+
+.mock__legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-space-2) var(--wc-space-4);
+  margin: var(--wc-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock__legend-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--wc-space-2);
+  padding-block-start: var(--wc-space-1);
+  border-block-start: 2px solid var(--tone);
+  font-size: var(--wc-text-xs);
+}
+
+.mock__tone--primary {
+  --tone: var(--wc-primary);
+}
+
+.mock__tone--soft {
+  --tone: var(--wc-soft-green);
+}
+
+.mock__tone--accent {
+  --tone: var(--wc-accent);
+}
+
+.mock__tone--muted {
+  --tone: var(--wc-line-strong);
+}
+
+/* Barras de avance de metas */
+.mock__track {
+  display: block;
+  height: 6px;
+  overflow: clip;
+  border-radius: 3px;
+  background: var(--wc-track);
+}
+
+.mock__fill {
+  display: block;
+  height: 100%;
+  background: var(--wc-primary);
+  transform: scaleX(calc(var(--progress) / 100));
+  transform-origin: left center;
+}
