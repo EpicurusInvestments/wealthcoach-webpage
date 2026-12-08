@@ -1,0 +1,490 @@
+---
+// Datos ficticios, consistentes con el panel del Hero:
+// activos 2,411,950 − pasivos 227,600 = 2,184,350; ingresos 45,000 (nómina) + 27,500 (proyecto) = 72,500;
+// egresos 18,500 + 9,700 + 6,300 + 13,800 = 48,300; flujo neto 24,200.
+const TAG = 'Ilustrativo: datos ficticios';
+
+const assets = [
+  { name: 'Cuenta de inversión', detail: 'Interactive Brokers, a tu nombre', amount: 'MX$1,412,600' },
+  { name: 'Afore', detail: 'Retiro', amount: 'MX$612,450' },
+];
+
+const spending = [
+  { label: 'Vivienda', share: 38, tone: 'primary' },
+  { label: 'Alimentos', share: 20, tone: 'soft' },
+  { label: 'Transporte', share: 13, tone: 'accent' },
+  { label: 'Otros', share: 29, tone: 'muted' },
+];
+
+const goals = [
+  { name: 'Fondo de emergencia', progress: 78, detail: '$117,000 de $150,000' },
+  { name: 'Enganche, 2029', progress: 41, detail: '$328,000 de $800,000' },
+];
+
+const movements = [
+  { date: '02 sep', name: 'Nómina', amount: '+$45,000', category: 'Ingreso laboral' },
+  { date: '04 sep', name: 'Renta', amount: '−$18,500', category: 'Vivienda' },
+];
+
+// Solo valor y peso de cada posición: sin P&L ni rendimientos.
+const positions = [
+  { ticker: 'VOO', name: 'Vanguard S&P 500 ETF', value: '$451,725', weight: '22%' },
+  { ticker: 'QQQ', name: 'Invesco QQQ Trust', value: '$348,740', weight: '17%' },
+  { ticker: 'AAPL', name: 'Apple Inc.', value: '$200,250', weight: '10%' },
+];
+
+const services = [
+  { lead: 'Asesoría:', text: 'Epicurus te recomienda; tú decides cada operación.' },
+  { lead: 'Gestión:', text: 'con tu contrato, Epicurus opera dentro de tu perfil y del Marco General de Actuación.' },
+  { lead: 'Ejecución:', text: 'tú instruyes; no es una recomendación.' },
+];
+---
+
+<section id="funciones" class="fun" aria-labelledby="fun-title" data-funciones>
+  <div class="wrap">
+    <h2 id="fun-title" class="fun__title">Una vista completa de tu vida financiera.</h2>
+
+    <div class="bento">
+      <article class="tile tile--patrimonio" data-tile>
+        <h3 class="tile__title">Ve lo que tienes y lo que debes en una sola pantalla.</h3>
+        <p class="tile__text">Reúne tus cuentas, inversiones, inmuebles y deudas para ver tu patrimonio neto.</p>
+        <figure class="mock" aria-label="Ilustración de la pantalla Patrimonio, con datos ficticios">
+          <div class="mock__head">
+            <p class="mock__title">Patrimonio</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <p class="mock__label">Patrimonio neto</p>
+          <p class="mock__num mock__num--lg">MX$2,184,350</p>
+          <ul class="mock__stats split" style="--cols: 2">
+            <li class="mock__stat">
+              <span class="mock__label">Total activos</span>
+              <span class="mock__num mock__num--md">MX$2,411,950</span>
+            </li>
+            <li class="mock__stat">
+              <span class="mock__label">Pasivos</span>
+              <span class="mock__num mock__num--md">MX$227,600</span>
+            </li>
+          </ul>
+          <ul class="mock__rows">
+            {
+              assets.map((asset) => (
+                <li class="mock__row">
+                  <span class="mock__row-name">
+                    {asset.name}
+                    <span class="mock__sub">{asset.detail}</span>
+                  </span>
+                  <span class="mock__num">{asset.amount}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </article>
+
+      <article class="tile tile--flujos" data-tile>
+        <h3 class="tile__title">Entiende de dónde viene y a dónde va tu dinero.</h3>
+        <p class="tile__text">Tus ingresos y gastos por periodo y moneda; ves cuánto puedes ahorrar.</p>
+        <figure class="mock" aria-label="Ilustración de la pantalla Flujos, con datos ficticios">
+          <div class="mock__head">
+            <p class="mock__title">Flujos</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <p class="mock__label period">Este mes</p>
+          <ul class="mock__stats">
+            <li class="mock__stat">
+              <span class="mock__label">Ingresos</span>
+              <span class="mock__num mock__num--md">$72,500</span>
+            </li>
+            <li class="mock__stat">
+              <span class="mock__label">Egresos</span>
+              <span class="mock__num mock__num--md">$48,300</span>
+            </li>
+            <li class="mock__stat">
+              <span class="mock__label">Flujo neto</span>
+              <span class="mock__num mock__num--md net">$24,200</span>
+            </li>
+          </ul>
+          <p class="mock__label split">Egresos por categoría</p>
+          <div class="mock__bar bar" role="img" aria-label="Egresos por categoría: vivienda 38%, alimentos 20%, transporte 13%, otros 29%">
+            {spending.map((item) => <span class={`mock__seg mock__tone--${item.tone}`} style={`--share: ${item.share}`} />)}
+          </div>
+          <ul class="mock__legend">
+            {
+              spending.map((item) => (
+                <li class={`mock__legend-item mock__tone--${item.tone}`}>
+                  <span>{item.label}</span>
+                  <span class="mock__num">{item.share}%</span>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </article>
+
+      <article class="tile tile--metas" data-tile>
+        <h3 class="tile__title">Ponle número y fecha a lo que quieres lograr.</h3>
+        <p class="tile__text">Define metas y sigue qué tan cubiertas están, sin hacer cuentas a mano.</p>
+        <figure class="mock" aria-label="Ilustración de la pantalla Metas, con datos ficticios">
+          <div class="mock__head">
+            <p class="mock__title">Metas</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <ul class="mock__rows goals">
+            {
+              goals.map((goal) => (
+                <li class="goal">
+                  <span class="goal__top">
+                    <span>{goal.name}</span>
+                    <span class="mock__num">{goal.progress}%</span>
+                  </span>
+                  <span class="mock__track">
+                    <span class="mock__fill" style={`--progress: ${goal.progress}`} />
+                  </span>
+                  <span class="mock__sub">{goal.detail}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </article>
+
+      <article class="tile tile--carga" data-tile>
+        <h3 class="tile__title">Sube tu estado de cuenta y tú decides qué entra.</h3>
+        <p class="tile__text">
+          La plataforma lee el documento, te muestra los movimientos de forma anónima y elimina el original. El Coach
+          sugiere categorías y tú confirmas.
+        </p>
+        <figure class="mock" aria-label="Ilustración de la revisión de un estado de cuenta, con datos ficticios">
+          <div class="mock__head">
+            <p class="mock__title">Revisa tu estado de cuenta</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <ul class="mock__rows">
+            {
+              movements.map((movement) => (
+                <li class="mock__row movement">
+                  <span class="mock__num mock__sub movement__date">{movement.date}</span>
+                  <span class="movement__name">{movement.name}</span>
+                  <span class="mock__num movement__amount">{movement.amount}</span>
+                  <span class="movement__category">
+                    <span class="mock__label">Categoría sugerida</span>
+                    <span class="mock__chip">{movement.category}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </figure>
+      </article>
+
+      <article class="tile tile--portafolio" data-tile>
+        <h3 class="tile__title">Consulta tu cuenta de inversión desde la app.</h3>
+        <p class="tile__text">
+          Con tu autorización, WealthCoach muestra tu cuenta de Interactive Brokers: posiciones y movimientos en un solo
+          lugar. Tu cuenta sigue siendo tuya.
+        </p>
+        <figure class="mock" aria-label="Ilustración de la pantalla Portafolio, con datos ficticios" data-portafolio>
+          <div class="mock__head">
+            <p class="mock__title">Portafolio</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <div class="positions" role="table" aria-label="Posiciones">
+            <div class="position position--head" role="row">
+              <span class="mock__label" role="columnheader">Posición</span>
+              <span class="mock__label" role="columnheader">Valor</span>
+              <span class="mock__label" role="columnheader">Peso</span>
+            </div>
+            {
+              positions.map((position) => (
+                <div class="position" role="row">
+                  <span class="mock__row-name" role="cell">
+                    <span class="mock__num position__ticker">{position.ticker}</span>
+                    <span class="mock__sub">{position.name}</span>
+                  </span>
+                  <span class="mock__num" role="cell">
+                    {position.value}
+                  </span>
+                  <span class="mock__num position__weight" role="cell">
+                    {position.weight}
+                  </span>
+                </div>
+              ))
+            }
+          </div>
+        </figure>
+      </article>
+
+      <article class="tile tile--servicio" data-tile>
+        <h3 class="tile__title">El servicio de inversión</h3>
+        <ul class="services">
+          {
+            services.map((service) => (
+              <li class="service">
+                <strong class="service__lead">{service.lead}</strong> {service.text}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="tile__note">El Coach solo consulta en modo lectura la información en Epicurus, no a IBKR.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fun {
+    padding-block: var(--wc-section-gap-l) var(--wc-section-gap);
+    background: var(--wc-surface);
+  }
+
+  .fun__title {
+    min-width: 0;
+    max-width: 22ch;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Bento: celdas separadas por líneas finas (el fondo de la rejilla asoma entre ellas), sin cajas. */
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin-block-start: var(--wc-head-gap);
+    background: var(--wc-line);
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wc-space-3);
+    min-width: 0;
+    padding-block: var(--wc-row-pad);
+    background: var(--wc-surface);
+  }
+
+  .tile__title {
+    max-width: 24ch;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .tile__text {
+    max-width: 52ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* El mockup se asienta al pie de su celda para que los de una misma fila alineen. */
+  .tile .mock {
+    margin-block-start: auto;
+  }
+
+  .tile__note {
+    padding-block-start: var(--wc-space-4);
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+    line-height: 1.5;
+  }
+
+  /* Detalles de cada mockup */
+  .split {
+    margin-block-start: var(--wc-space-4);
+  }
+
+  .period {
+    margin-block-end: var(--wc-space-2);
+  }
+
+  .bar {
+    margin-block-start: var(--wc-space-2);
+  }
+
+  .net {
+    color: var(--wc-primary);
+  }
+
+  .mock__stats + .mock__rows {
+    margin-block-start: var(--wc-space-4);
+  }
+
+  .goals {
+    display: grid;
+    gap: var(--wc-space-4);
+  }
+
+  .goal {
+    display: grid;
+    gap: var(--wc-space-2);
+  }
+
+  .goal__top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--wc-space-3);
+  }
+
+  .movement {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--wc-space-3);
+    row-gap: var(--wc-space-2);
+    align-items: baseline;
+    padding-block: var(--wc-space-3);
+  }
+
+  .mock__row.movement:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .movement__category {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2 / -1;
+    align-items: center;
+    gap: var(--wc-space-2);
+  }
+
+  .positions {
+    display: grid;
+  }
+
+  .position {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3.5rem;
+    column-gap: var(--wc-space-4);
+    align-items: center;
+    padding-block: var(--wc-space-2);
+    border-block-start: 1px solid var(--wc-line);
+  }
+
+  .position > :not(:first-child) {
+    text-align: end;
+  }
+
+  .position--head {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .position__ticker {
+    font-weight: 600;
+  }
+
+  .position__weight {
+    color: var(--wc-text-muted);
+  }
+
+  /* Cierre: el servicio de inversión */
+  .services {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service {
+    padding-block: var(--wc-space-3);
+    border-block-start: 1px solid var(--wc-line);
+    line-height: 1.6;
+  }
+
+  .service:first-child {
+    border-block-start: 0;
+  }
+
+  .service__lead {
+    color: var(--wc-contrast);
+    font-weight: 600;
+  }
+
+  /* Escritorio: tres filas que alternan anchos (7 y 5 columnas de 12). */
+  @media (min-width: 960px) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .tile {
+      padding: var(--wc-space-8) var(--wc-space-7);
+    }
+
+    .tile--patrimonio,
+    .tile--carga,
+    .tile--portafolio {
+      grid-column: span 7;
+    }
+
+    .tile--flujos,
+    .tile--metas,
+    .tile--servicio {
+      grid-column: span 5;
+    }
+
+    .tile--metas {
+      grid-row: 2;
+      grid-column: 1 / span 5;
+    }
+
+    .tile--carga {
+      grid-row: 2;
+      grid-column: 6 / -1;
+    }
+
+    /* Las celdas pegadas al borde de la rejilla no llevan aire hacia afuera. */
+    .tile--patrimonio,
+    .tile--metas,
+    .tile--portafolio {
+      padding-inline-start: 0;
+    }
+
+    .tile--flujos,
+    .tile--carga,
+    .tile--servicio {
+      padding-inline-end: 0;
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-funciones]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: cada celda del bento se asienta al entrar en vista. Una vez por celda.
+  if (section && !reduced) {
+    const tiles = gsap.utils.toArray<HTMLElement>('[data-tile]', section);
+    let pending = tiles.length;
+
+    tiles.forEach((tile) => {
+      gsap.fromTo(
+        tile.children,
+        { autoAlpha: 0, y: 18 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: tile, start: 'top 85%', once: true },
+          onComplete: () => {
+            pending -= 1;
+            if (pending === 0) section.dataset.revealed = 'done';
+          },
+        },
+      );
+    });
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>
