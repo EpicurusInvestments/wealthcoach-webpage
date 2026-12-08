@@ -23,7 +23,7 @@ test.describe('Hero', () => {
     await expect(page.getByRole('link', { name: 'Quiero mi lugar' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver cómo funciona' })).toBeVisible();
     await expect(page.getByText('El prerregistro no implica la apertura de una cuenta')).toBeVisible();
-    await expect(page.getByText('Ilustrativo: datos ficticios')).toBeAttached();
+    await expect(page.locator('[data-hero]').getByText('Ilustrativo: datos ficticios')).toBeAttached();
   });
 
   test('genera la URL canónica y la og:image con el dominio de la landing', async ({ page }) => {
