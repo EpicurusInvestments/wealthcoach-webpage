@@ -1,6 +1,5 @@
 ---
-// Arco del logotipo (WC_O5_MAESTRO.svg, grupo «arco»), dibujado a escala de sección.
-const ARC_PATH = 'M115 255 C563 33 1086 37 1431 255 C1074 55 568 45 115 255 Z';
+import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
 
 // Datos ficticios del panel ilustrativo.
 // Activos 1,412,600 + 612,450 + 386,900 = 2,411,950; menos deudas 227,600 = 2,184,350.
@@ -48,7 +47,7 @@ const goals = [
   </div>
 
   <div class="hero__visual">
-    <svg class="hero__arc" viewBox="95 84 1356 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-intro>
+    <svg class="hero__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-intro>
       <defs>
         <linearGradient id="hero-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
           <stop class="hero__arc-stop hero__arc-stop--1" offset="0"></stop>

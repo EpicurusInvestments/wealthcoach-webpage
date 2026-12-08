@@ -1,0 +1,171 @@
+---
+import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+---
+
+<section id="problema" class="problema" aria-labelledby="problema-title" data-problema>
+  <div class="wrap problema__inner">
+    <h2 id="problema-title" class="problema__title">
+      <span class="problema__line">Tu dinero está en muchos lugares.</span>{' '}
+      <span class="problema__line">Tu claridad, en ninguno.</span>
+    </h2>
+
+    <p class="problema__body">
+      La mayoría de las personas tiene su dinero repartido en bancos, afores, inmuebles, deudas e inversiones
+      sueltas. No sabes cuánto tienes en total, a dónde se va tu flujo, ni si vas camino a tus metas. Y cuando
+      quieres invertir, no sabes con quién hacerlo sin conflictos de interés.
+    </p>
+
+    <div class="problema__close">
+      <svg class="problema__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="problema-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+            <stop class="problema__arc-stop problema__arc-stop--1" offset="0"></stop>
+            <stop class="problema__arc-stop problema__arc-stop--2" offset="0.52"></stop>
+            <stop class="problema__arc-stop problema__arc-stop--3" offset="1"></stop>
+          </linearGradient>
+        </defs>
+        <path d={ARC_PATH} fill="url(#problema-arc-gradient)"></path>
+      </svg>
+      <p class="problema__statement">
+        <span class="problema__line">WealthCoach te ayuda a saber qué hacer con tu dinero:</span>{' '}
+        <span class="problema__line problema__line--accent">lo reúne, lo ordena y te acompaña.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .problema {
+    /* Interlineado del titular; la retícula de escritorio lo usa para medir una línea. */
+    --problema-title-leading: 1.04;
+    padding-block: var(--wc-section-gap) var(--wc-section-gap-s);
+    border-block-start: 1px solid var(--wc-line);
+  }
+
+  .problema__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-space-7);
+  }
+
+  .problema__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: var(--problema-title-leading);
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Cada frase en su propia línea; si no cabe, se parte de forma equilibrada. */
+  .problema__line {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .problema__line--accent {
+    color: var(--wc-primary);
+  }
+
+  .problema__body {
+    max-width: 52ch;
+    font-size: var(--wc-text-lead);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Cierre: el arco de la marca sobre la frase, como en el logotipo. */
+  .problema__close {
+    display: grid;
+    justify-items: center;
+    row-gap: var(--wc-space-6);
+    margin-block-start: var(--wc-space-8);
+    text-align: center;
+  }
+
+  .problema__arc {
+    width: min(100%, 880px);
+    height: auto;
+  }
+
+  .problema__arc-stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .problema__arc-stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .problema__arc-stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+
+  .problema__statement {
+    max-width: 15em;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-statement);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  /* Escritorio: titular en siete columnas y el texto a la derecha, arrancando en la última línea del titular.
+     La segunda fila mide exactamente una línea del titular: el titular termina al pie de esa fila y el texto
+     empieza en su borde superior, sin importar en cuántas líneas se parta el titular. */
+  @media (min-width: 960px) {
+    .problema__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto calc(var(--wc-text-section) * var(--problema-title-leading)) auto auto;
+      column-gap: var(--wc-space-6);
+      row-gap: 0;
+    }
+
+    .problema__title {
+      grid-column: 1 / span 7;
+      grid-row: 1 / 3;
+      align-self: end;
+    }
+
+    .problema__body {
+      grid-column: 8 / -1;
+      grid-row: 2 / 4;
+      align-self: start;
+    }
+
+    .problema__close {
+      grid-column: 2 / span 10;
+      grid-row: 4;
+      margin-block-start: var(--wc-space-10);
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-problema]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: al llegar al cierre, el arco se dibuja y la frase aparece bajo él. Una vez.
+  if (section && !reduced) {
+    gsap
+      .timeline({
+        scrollTrigger: { trigger: section.querySelector('.problema__close'), start: 'top 80%', once: true },
+        onComplete: () => {
+          section.dataset.revealed = 'done';
+        },
+      })
+      .fromTo(
+        '.problema__arc',
+        { clipPath: 'inset(0% 100% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power2.inOut' },
+        0,
+      )
+      .fromTo('.problema__statement', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out' }, 0.6);
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>

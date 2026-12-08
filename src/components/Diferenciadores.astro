@@ -1,0 +1,257 @@
+---
+const reasons = [
+  {
+    title: 'Todo tu patrimonio en un solo lugar.',
+    text: 'No solo la inversión: activos, deudas, flujos y metas, aunque estén en otros bancos.',
+  },
+  {
+    title: 'Un asesor independiente, no un vendedor.',
+    text: 'Epicurus es Asesor en Inversiones Independiente registrado ante la CNBV. Cobra un porcentaje sobre los activos que administra, no por cada operación, así sus intereses van alineados con los tuyos.',
+  },
+  {
+    title: 'Tu cuenta, a tu nombre.',
+    text: 'Tu dinero y tus valores quedan en tu propia cuenta en Interactive Brokers, con acceso a más de 170 mercados en 40 países. IBKR resguarda tu dinero y Epicurus no puede retirarlo ni transferirlo a terceros.',
+  },
+];
+
+// Cada punto se parte en su arranque (en peso medio) y el resto; el último no tiene arranque.
+const options = [
+  {
+    lead: 'A diferencia de un asesor tradicional:',
+    text: 'todo digital y en un mismo lugar; ves tu patrimonio completo, no solo lo que inviertes con nosotros; cada recomendación queda documentada.',
+  },
+  {
+    lead: 'A diferencia de apps o roboadvisors genéricos:',
+    text: 'hay una persona y una firma registrada detrás; tu perfil lo determina un cuestionario regulado; la app organiza también lo que no está invertido.',
+  },
+  {
+    lead: '',
+    text: 'La IA (Coach) es una herramienta para entender tu información, nunca quien decide tus inversiones.',
+  },
+];
+---
+
+<section id="diferenciadores" class="dif" aria-labelledby="dif-title" data-diferenciadores>
+  <div class="wrap">
+    <h2 id="dif-title" class="dif__title">Por qué WealthCoach.</h2>
+
+    <ol class="reasons">
+      {
+        reasons.map((reason, index) => (
+          <li class="reason">
+            <span class="reason__rule" aria-hidden="true" />
+            <span class="reason__number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3 class="reason__title">{reason.title}</h3>
+            <p class="reason__text">{reason.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="options">
+      <h3 class="options__title">Frente a otras opciones</h3>
+      <ul class="options__list">
+        {
+          options.map((option) => (
+            <li class="option">
+              {option.lead && <strong class="option__lead">{option.lead}</strong>}
+              {option.lead && ' '}
+              {option.text}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dif {
+    padding-block: var(--wc-section-gap-l) var(--wc-section-gap);
+    background: var(--wc-surface);
+  }
+
+  .dif__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Motivos: filas sobre una línea, como un libro de cuentas. */
+  .reasons {
+    margin: var(--wc-space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reason {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-space-3);
+    padding-block: var(--wc-space-7);
+  }
+
+  .reason__rule {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--wc-line-strong);
+    transform-origin: left center;
+  }
+
+  .reason__number {
+    color: var(--wc-primary);
+    font-family: var(--wc-font-data);
+    font-size: var(--wc-text-figure);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .reason__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .reason__text {
+    max-width: 56ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Cierre: frente a otras opciones */
+  .options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-space-5);
+    margin-block-start: var(--wc-space-9);
+    padding: var(--wc-space-7) var(--wc-space-5);
+    border: 1px solid var(--wc-line);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-paper);
+  }
+
+  .options__title {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .options__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .option {
+    padding-block: var(--wc-space-4);
+    border-block-start: 1px solid var(--wc-line);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .option:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .option:last-child {
+    padding-block-end: 0;
+  }
+
+  .option__lead {
+    color: var(--wc-contrast);
+    font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .options {
+      padding: var(--wc-space-8) var(--wc-space-7);
+    }
+  }
+
+  /* Escritorio: número, título y texto en tres columnas de la retícula de doce. */
+  @media (min-width: 960px) {
+    .reason {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+      align-items: baseline;
+      padding-block: var(--wc-space-8);
+    }
+
+    .reason__number {
+      grid-column: 1 / span 1;
+    }
+
+    .reason__title {
+      grid-column: 2 / span 5;
+    }
+
+    .reason__text {
+      grid-column: 7 / -1;
+    }
+
+    .options {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+      padding: var(--wc-space-8) var(--wc-space-9);
+    }
+
+    .options__title {
+      grid-column: 1 / span 4;
+    }
+
+    .options__list {
+      grid-column: 5 / -1;
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-diferenciadores]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: cada motivo se asienta sobre su línea, que se traza de izquierda a derecha. Una vez.
+  if (section && !reduced) {
+    const reasons = gsap.utils.toArray<HTMLElement>('.reason', section);
+    const timeline = gsap.timeline({
+      scrollTrigger: { trigger: section.querySelector('.reasons'), start: 'top 78%', once: true },
+      onComplete: () => {
+        section.dataset.revealed = 'done';
+      },
+    });
+
+    reasons.forEach((reason, index) => {
+      const at = index * 0.18;
+      timeline
+        .fromTo(reason.querySelector('.reason__rule'), { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'power3.inOut' }, at)
+        .fromTo(
+          reason.querySelectorAll('.reason__number, .reason__title, .reason__text'),
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' },
+          at + 0.3,
+        );
+    });
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>
