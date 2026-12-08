@@ -1,0 +1,104 @@
+---
+import '../styles/tokens.css';
+import '../styles/fonts.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const SITE_NAME = 'WealthCoach by Epicurus';
+const {
+  title = `${SITE_NAME}: tu patrimonio en orden, tu inversión acompañada`,
+  description = 'Un asesor en inversiones independiente te acompaña, con tu cuenta a tu nombre en Interactive Brokers. La app WealthCoach ordena tus cuentas, deudas y metas en un solo lugar.',
+} = Astro.props;
+
+// Las URLs absolutas (canónica, og:image) solo se emiten cuando `site` está definido en astro.config.mjs.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL('/iconos/WC_app_oscuro_1024px.png', Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+
+    <meta name="theme-color" content="#0F6E56" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/iconos/WC_app_oscuro_180px.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary" />
+
+    <script is:inline>
+      // Oculta los elementos de entrada solo si habrá animación; si el módulo no arranca en 2.5 s, se revierte.
+      (function () {
+        var root = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('motion-ready');
+        setTimeout(function () {
+          if (!root.dataset.motion) root.classList.remove('motion-ready');
+        }, 2500);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="masthead wrap">
+      <a class="masthead__home" href="/" aria-label="WealthCoach, inicio">
+        <img src="/brand/WC_O5_reducido_color.svg" alt="" width="240" height="84" />
+      </a>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html,
+  body {
+    overflow-x: clip;
+  }
+</style>
+
+<style>
+  .masthead {
+    padding-block: var(--wc-space-5) 0;
+  }
+
+  .masthead__home {
+    display: inline-block;
+    border-radius: var(--wc-radius-control);
+  }
+
+  /* La guía de TI fija el logotipo reducido en 240 px como mínimo. */
+  .masthead__home img {
+    width: 240px;
+    height: auto;
+  }
+
+  /* Móvil y tableta: logotipo centrado. En escritorio queda alineado a la izquierda. */
+  @media (max-width: 959.98px) {
+    .masthead {
+      display: flex;
+      justify-content: center;
+    }
+  }
+</style>

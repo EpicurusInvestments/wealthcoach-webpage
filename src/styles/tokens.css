@@ -1,0 +1,61 @@
+/* Tokens de marca: WealthCoach by Epicurus, Opción 5 v2.0.
+   Fuente: _marca/WealthCoach_Entrega_Opcion5_v2.0/03_Digital_TI/wealthcoach.css.
+   Ningún color ni familia tipográfica se declara fuera de este bloque. */
+:root {
+  /* Paleta de marca */
+  --wc-primary: #0F6E56;
+  --wc-background: #F4F3EE;
+  --wc-accent: #C9A96E;
+  --wc-text: #1A1F1E;
+  --wc-surface: #EBEAE4;
+  --wc-contrast: #022B1A;
+  --wc-soft-green: #84D6B9;
+
+  /* Derivados: mezclas de la paleta, sin tonos nuevos */
+  --wc-paper: color-mix(in oklab, var(--wc-background) 45%, #FFFFFF);
+  --wc-text-muted: color-mix(in oklab, var(--wc-text) 74%, var(--wc-background));
+  --wc-line: color-mix(in oklab, var(--wc-text) 13%, var(--wc-background));
+  --wc-line-strong: color-mix(in oklab, var(--wc-primary) 45%, var(--wc-background));
+  --wc-track: color-mix(in oklab, var(--wc-surface) 70%, var(--wc-text) 6%);
+
+  /* Degradado del arco: #84D6B9 → #0F6E56 → #022B1A */
+  --wc-arc-1: var(--wc-soft-green);
+  --wc-arc-2: var(--wc-primary);
+  --wc-arc-3: var(--wc-contrast);
+
+  /* Tipografía */
+  --wc-font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --wc-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --wc-font-data: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --wc-text-xs: 0.8125rem;
+  --wc-text-sm: 0.875rem;
+  --wc-text-base: 1rem;
+  --wc-text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --wc-text-figure: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
+  --wc-text-display: clamp(2.75rem, 1.6rem + 4.3vw, 6rem);
+
+  /* Espaciado: escala de marca (1 a 5) ampliada */
+  --wc-space-1: 4px;
+  --wc-space-2: 8px;
+  --wc-space-3: 12px;
+  --wc-space-4: 16px;
+  --wc-space-5: 20px;
+  --wc-space-6: 24px;
+  --wc-space-7: 32px;
+  --wc-space-8: 48px;
+  --wc-space-9: 64px;
+  --wc-space-10: 96px;
+
+  /* Forma */
+  --wc-radius-control: 6px;
+  --wc-radius-panel: 18px;
+
+  /* Retícula */
+  --wc-container: 1240px;
+  --wc-gutter: clamp(16px, 4vw, 48px);
+
+  /* Movimiento */
+  --wc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --wc-duration-fast: 180ms;
+}
