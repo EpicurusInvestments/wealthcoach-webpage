@@ -52,7 +52,7 @@ const goals = [
       <Imagen
         nombre="hero"
         alt="Imagen temporal de muestra: composición abstracta en los verdes de la marca."
-        sizes="(min-width: 1240px) 530px, (min-width: 960px) calc(50vw - 160px), calc(100vw - 32px)"
+        sizes="(min-width: 1240px) 680px, (min-width: 960px) calc(58vw - 80px), calc(100vw - 32px)"
         prioridad
         forma="arco"
         tono="verde"
@@ -473,7 +473,8 @@ const goals = [
   /* Escritorio: texto a la izquierda; arco y panel a la derecha, el arco a la altura del logotipo. */
   @media (min-width: 960px) {
     .hero {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* Texto en cinco partes y visual en siete: la imagen necesita ancho para asomar junto al panel. */
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       /* El panel es más alto que el texto: las filas vacías de arriba y abajo reparten lo que sobra,
          y la columna de texto queda centrada en bloque frente al panel. */
       grid-template-rows: 1fr auto auto 1fr;
@@ -501,19 +502,24 @@ const goals = [
       margin-block-start: calc(-1 * var(--wc-space-9));
     }
 
-    /* Collage: la imagen se recuesta a la derecha y el panel a la izquierda, traslapados. */
-    .hero__foto {
-      margin-inline-start: var(--wc-space-8);
-    }
-
+    /* Collage en una sola pantalla: la imagen (3:2) ocupa el ancho del visual bajo el arco y el panel,
+       en dos tercios del ancho, sube hasta justo bajo la cúpula; la imagen asoma arriba y a su derecha.
+       Los márgenes en % se miden contra el ancho del visual: la imagen mide 66.667% de alto. */
     .panel {
-      margin-block-start: calc(-1 * (var(--wc-space-10) + var(--wc-space-7)));
-      margin-inline: 0 var(--wc-space-8);
+      width: 80%;
+      margin-block-start: -56.667%;
+      margin-inline: 0;
     }
 
     .hero__title {
       font-size: clamp(3rem, 1rem + 3.6vw, 5rem);
       text-wrap: balance;
+    }
+  }
+  /* Con ancho de sobra, el panel cede un tercio del visual a la imagen. */
+  @media (min-width: 1280px) {
+    .panel {
+      width: 66%;
     }
   }
 </style>
