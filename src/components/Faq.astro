@@ -1,0 +1,296 @@
+---
+// Solo las preguntas aprobadas, con su texto exacto. Pendientes y fuera de la página: monto mínimo,
+// impuestos y qué pasa con mis datos.
+type Segment = string | { text: string; href: string };
+
+const faqs: { question: string; answer: Segment[] }[] = [
+  {
+    question: '¿Dónde queda mi dinero?',
+    answer: [
+      'En una cuenta a tu nombre en Interactive Brokers, que opera en más de 170 mercados en 40 países. IBKR resguarda tu dinero y Epicurus no puede retirarlo ni transferirlo a terceros.',
+    ],
+  },
+  {
+    question: '¿Epicurus está regulado?',
+    answer: [
+      'Epicurus es Asesor en Inversiones inscrito ante la CNBV (folios 111746 y 30031). La CNBV supervisa solo sus servicios de asesoría y gestión, no otros servicios como la app.',
+    ],
+  },
+  {
+    question: '¿Puedo perder dinero?',
+    answer: [
+      'Sí. Toda inversión tiene riesgo y su valor puede subir o bajar. Nadie puede asegurarte un rendimiento. Tu perfil de inversionista limita cuánto riesgo se toma en tu cuenta.',
+    ],
+  },
+  {
+    question: '¿Por qué mi cuenta es en dólares?',
+    answer: [
+      'Tu cuenta en IBKR tiene el dólar como moneda base. Por eso su valor en pesos cambia con el tipo de cambio, para bien o para mal.',
+    ],
+  },
+  {
+    question: '¿Cuánto cuesta?',
+    answer: [
+      'Con un modelo de comisión claro sobre los activos que administramos. Te compartimos el detalle antes de firmar. Los costos de Interactive Brokers se cobran aparte.',
+    ],
+  },
+  {
+    question: '¿Cómo retiro mi dinero?',
+    answer: [
+      'Desde tu cuenta de Interactive Brokers, siguiendo sus instrucciones. Si quieres terminar el servicio con Epicurus, avisas con al menos 30 días de anticipación.',
+    ],
+  },
+  {
+    question: '¿Necesito experiencia invirtiendo?',
+    answer: [
+      'No. El cuestionario define tu perfil según tu experiencia, objetivos y tolerancia al riesgo. Si tu experiencia es limitada, tu perfil se ajusta a un nivel más prudente.',
+    ],
+  },
+  {
+    question: '¿A dónde llevo una queja?',
+    answer: [
+      'Unidad Especializada de Atención a Clientes: ',
+      { text: '55 5280-1216', href: 'tel:+525552801216' },
+      ', ',
+      { text: 'info@epicurus.com.mx', href: 'mailto:info@epicurus.com.mx' },
+      ', Goldsmith 40, Polanco, CDMX.',
+    ],
+  },
+];
+---
+
+<section id="faq" class="faq" aria-labelledby="faq-title" data-faq>
+  <div class="wrap faq__inner">
+    <h2 id="faq-title" class="faq__title">Preguntas frecuentes</h2>
+
+    <div class="faq__list">
+      {
+        faqs.map((item) => (
+          <details class="faq__item" name="faq" data-faq-item>
+            <summary class="faq__question">
+              <span>{item.question}</span>
+              <span class="faq__icon" aria-hidden="true" />
+            </summary>
+            <div class="faq__answer">
+              <p>
+                {item.answer.map((part) =>
+                  typeof part === 'string' ? (
+                    part
+                  ) : (
+                    <a class="faq__link" href={part.href}>
+                      {part.text}
+                    </a>
+                  ),
+                )}
+              </p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: var(--wc-section-gap) var(--wc-section-gap-l);
+    background: var(--wc-background);
+  }
+
+  .faq__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-head-gap);
+  }
+
+  .faq__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .faq__list {
+    min-width: 0;
+    border-block-end: 1px solid var(--wc-line-strong);
+  }
+
+  .faq__item {
+    border-block-start: 1px solid var(--wc-line-strong);
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--wc-space-5);
+    padding-block: var(--wc-space-5);
+    color: var(--wc-contrast);
+    font-size: var(--wc-text-lead);
+    font-weight: 500;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__question:hover {
+    color: var(--wc-primary);
+  }
+
+  /* Más / menos: dos trazos finos; al abrir, el vertical gira y queda un menos. */
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: var(--wc-space-4);
+    height: var(--wc-space-4);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    height: 1.5px;
+    background: var(--wc-primary);
+    translate: 0 -50%;
+  }
+
+  .faq__icon::after {
+    rotate: 90deg;
+    transition: rotate var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .faq__item[open] .faq__icon::after {
+    rotate: 0deg;
+  }
+
+  .faq__answer {
+    overflow: clip;
+  }
+
+  .faq__answer p {
+    max-width: 62ch;
+    padding-block-end: var(--wc-space-6);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .faq__link {
+    color: var(--wc-primary);
+    white-space: nowrap;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 960px) {
+    .faq__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+      align-items: start;
+    }
+
+    .faq__title {
+      grid-column: 1 / span 4;
+    }
+
+    .faq__list {
+      grid-column: 5 / -1;
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-faq]');
+  const { gsap, reduced } = initMotion();
+
+  // Sin JS o con movimiento reducido: <details name="faq"> nativo, una pregunta abierta a la vez y sin transición.
+  // Con movimiento: el script abre y cierra con una transición de altura y mantiene una sola abierta.
+  if (section && !reduced) {
+    const items = gsap.utils.toArray<HTMLDetailsElement>('[data-faq-item]', section);
+
+    // Estado deseado de cada pregunta; manda sobre `open` mientras dura la transición.
+    const wanted = new WeakMap<HTMLDetailsElement, boolean>();
+    const answerOf = (item: HTMLDetailsElement) => item.querySelector<HTMLElement>('.faq__answer')!;
+
+    const close = (item: HTMLDetailsElement) => {
+      const answer = answerOf(item);
+      wanted.set(item, false);
+      gsap.killTweensOf(answer);
+      gsap.to(answer, {
+        height: 0,
+        autoAlpha: 0,
+        duration: 0.3,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          if (wanted.get(item) === false) item.open = false;
+          gsap.set(answer, { clearProps: 'height,opacity,visibility' });
+        },
+      });
+    };
+
+    const open = (item: HTMLDetailsElement) => {
+      const answer = answerOf(item);
+      wanted.set(item, true);
+      gsap.killTweensOf(answer);
+      // Si se reabre a media transición de cierre, sigue desde la altura y opacidad actuales.
+      const fromHeight = item.open ? answer.offsetHeight : 0;
+      const fromAlpha = item.open ? Number(gsap.getProperty(answer, 'opacity')) : 0;
+      item.open = true;
+      gsap.fromTo(
+        answer,
+        { height: fromHeight, autoAlpha: fromAlpha },
+        { height: 'auto', autoAlpha: 1, duration: 0.4, ease: 'power2.out', clearProps: 'height,opacity,visibility' },
+      );
+    };
+
+    items.forEach((item) => {
+      wanted.set(item, item.open);
+      // El script se encarga de que solo haya una abierta: sin `name`, el navegador no cierra las otras de golpe.
+      item.removeAttribute('name');
+      item.querySelector('summary')!.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (wanted.get(item)) {
+          close(item);
+          return;
+        }
+        items.filter((other) => other !== item && wanted.get(other)).forEach(close);
+        open(item);
+      });
+      // Si el navegador abre una por su cuenta (p. ej. al buscar en la página), se respeta.
+      item.addEventListener('toggle', () => {
+        if (item.open && !wanted.get(item)) wanted.set(item, true);
+      });
+    });
+
+    // Entrada: las preguntas se asientan una tras otra al entrar en vista. Una vez.
+    gsap.fromTo(
+      items,
+      { autoAlpha: 0, y: 12 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: 0.06,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: section.querySelector('.faq__list'), start: 'top 85%', once: true },
+        onComplete: () => {
+          section.dataset.revealed = 'done';
+        },
+      },
+    );
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>

@@ -1,0 +1,220 @@
+---
+// Testimonios en versión de muestra: sin nombres reales ni rostros, y sin hablar de rendimientos.
+const testimonials = [
+  { quote: 'Por fin veo todo mi patrimonio en un solo lugar.', author: 'Cliente de muestra, CDMX' },
+  { quote: 'Me dio confianza que mi cuenta quedara a mi nombre en Interactive Brokers.', author: 'Cliente de muestra' },
+];
+---
+
+<section id="prueba-social" class="proof" aria-labelledby="proof-title" data-prueba>
+  <div class="wrap proof__inner">
+    <div class="proof__head">
+      <h2 id="proof-title" class="proof__title">Una firma con trayectoria.</h2>
+      <p class="proof__text">
+        Epicurus está inscrita ante la CNBV desde 2016. Tu cuenta de inversión se abre en Interactive Brokers, con
+        acceso a más de 170 mercados en 40 países.
+      </p>
+    </div>
+
+    <div class="proof__voices">
+      <ul class="quotes">
+        {
+          testimonials.map((item) => (
+            <li class="quote" data-quote>
+              <div class="quote__card">
+                <figure class="quote__figure">
+                  <blockquote class="quote__text">
+                    <p>“{item.quote}”</p>
+                  </blockquote>
+                  <figcaption class="quote__by">
+                    <span class="quote__avatar" aria-hidden="true">
+                      CM
+                    </span>
+                    <span class="quote__author">{item.author}</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="proof__note" data-proof-sample>
+        Testimonios de muestra; en producción se usan testimonios reales con autorización escrita.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proof {
+    padding-block: var(--wc-section-gap) var(--wc-section-gap);
+    border-block-start: 1px solid var(--wc-line);
+    background: var(--wc-background);
+  }
+
+  .proof__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-head-gap);
+  }
+
+  .proof__head {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-5);
+    min-width: 0;
+  }
+
+  .proof__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .proof__text {
+    max-width: 46ch;
+    font-size: var(--wc-text-lead);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .proof__voices {
+    display: grid;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  /* Testimonios: tarjetas sobrias con la cita en serif y un monograma neutro. */
+  .quotes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-4);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quote {
+    display: grid;
+    min-width: 0;
+  }
+
+  .quote__card {
+    min-width: 0;
+    padding: var(--wc-space-7) var(--wc-space-6);
+    border: 1px solid var(--wc-line);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-paper);
+  }
+
+  .quote__figure {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    row-gap: var(--wc-space-6);
+    height: 100%;
+  }
+
+  .quote__text {
+    margin: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .quote__by {
+    display: flex;
+    align-items: center;
+    gap: var(--wc-space-3);
+  }
+
+  .quote__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--wc-space-8);
+    height: var(--wc-space-8);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--wc-arc-2), var(--wc-arc-3));
+    color: var(--wc-soft-green);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-lead);
+    line-height: 1;
+  }
+
+  .quote__author {
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+  }
+
+  .proof__note {
+    margin-block-start: var(--wc-space-4);
+    padding: var(--wc-space-2) var(--wc-space-4);
+    border: 1px dashed var(--wc-accent);
+    border-radius: var(--wc-radius-control);
+    color: var(--wc-text);
+    font-size: var(--wc-text-sm);
+    line-height: 1.5;
+  }
+
+  /* Escritorio: la firma arriba y las dos voces lado a lado, a todo el ancho y a la misma altura. */
+  @media (min-width: 960px) {
+    .proof__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+    }
+
+    .proof__head {
+      grid-column: 1 / span 7;
+    }
+
+    .proof__voices {
+      grid-column: 1 / -1;
+    }
+
+    .quotes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--wc-space-6);
+    }
+
+    .quote__card {
+      padding: var(--wc-space-8);
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-prueba]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: las dos voces se asientan, una tras otra, al entrar en vista. Una vez.
+  if (section && !reduced) {
+    gsap.fromTo(
+      section.querySelectorAll('[data-quote]'),
+      { autoAlpha: 0, y: 16 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: section.querySelector('.quotes'), start: 'top 85%', once: true },
+        onComplete: () => {
+          section.dataset.revealed = 'done';
+        },
+      },
+    );
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>
