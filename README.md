@@ -50,12 +50,16 @@ src/
   components/Funciones.astro
   components/Coach.astro
   components/Confianza.astro
+  components/PruebaSocial.astro
+  components/Precios.astro
+  components/Faq.astro
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
-  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach y Confianza
+  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios y FAQ
 tests/hero.spec.ts    Pruebas de Playwright del Hero
 tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
 tests/pasos-funciones.spec.ts  Pruebas de Cómo funciona y Funciones
 tests/coach-confianza.spec.ts  Pruebas de Coach y Confianza (cumplimiento, leyenda, equipo de muestra)
+tests/prueba-precios-faq.spec.ts  Pruebas de Prueba social, Precios y FAQ (sin cifras, testimonios de muestra, acordeón sin JS)
 tests/helpers.ts      Utilidades compartidas de las pruebas
 ```
 
@@ -83,8 +87,9 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Al cargar, el titular sube línea por línea y el texto aparece después.
 - En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
-- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados.
+- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados; en Prueba social, los dos testimonios se asientan uno tras otro; en Precios, el modelo y la nota de la app suben uno tras otro; en FAQ, las preguntas se asientan al entrar y el acordeón abre y cierra con una transición de altura.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
+- La FAQ usa `<details name="faq">`: sin JavaScript o con movimiento reducido el navegador ya mantiene una sola pregunta abierta; con movimiento, el script quita `name` y hace la transición y la exclusividad.
 
 ## Cumplimiento
 
@@ -95,6 +100,9 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Cómo funciona no promete plazos de apertura.
 - El mockup del Coach lleva solo una pregunta y una respuesta, sin recomendaciones, compra/venta ni rendimientos, con la etiqueta "Ilustrativo: datos ficticios" y la leyenda obligatoria visible debajo, en tamaño de lectura. Hay pruebas que lo verifican.
 - El equipo de Confianza es de muestra: monogramas neutros (sin rostros) y la marca "Contenido de muestra; se sustituye por nombres, fotos y trayectoria reales.". La tabla interna de lo que se puede y no se puede decir no se publica.
+- Precios no muestra cifras, porcentajes ni rangos (las comisiones siguen en revisión). Hay una prueba que lo verifica.
+- Los testimonios de Prueba social son de muestra, con monograma neutro y la marca "Testimonios de muestra; en producción se usan testimonios reales con autorización escrita."; no hablan de rendimientos.
+- La FAQ publica solo las 8 preguntas aprobadas; monto mínimo, impuestos y "qué pasa con mis datos" siguen pendientes y no aparecen.
 
 ## Lint de diseño (Hallmark, manual)
 
