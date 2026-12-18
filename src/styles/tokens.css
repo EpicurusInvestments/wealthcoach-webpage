@@ -19,6 +19,11 @@
   --wc-track: color-mix(in oklab, var(--wc-surface) 70%, var(--wc-text) 6%);
   --wc-tint: color-mix(in oklab, var(--wc-soft-green) 30%, var(--wc-paper));
 
+  /* Sobre el fondo de contraste (#022B1A): texto marfil, texto atenuado y líneas finas */
+  --wc-on-contrast: var(--wc-background);
+  --wc-on-contrast-muted: color-mix(in oklab, var(--wc-background) 74%, var(--wc-contrast));
+  --wc-line-on-contrast: color-mix(in oklab, var(--wc-background) 18%, var(--wc-contrast));
+
   /* Degradado del arco: #84D6B9 → #0F6E56 → #022B1A */
   --wc-arc-1: var(--wc-soft-green);
   --wc-arc-2: var(--wc-primary);
@@ -36,6 +41,8 @@
   --wc-text-figure: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
   --wc-text-display: clamp(2.75rem, 1.6rem + 4.3vw, 6rem);
   --wc-text-section: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  /* Titular de la sección destacada (Coach): entre el de sección y el del Hero. */
+  --wc-text-feature: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
   --wc-text-statement: clamp(1.875rem, 1.1rem + 2.4vw, 3.25rem);
   --wc-text-title: clamp(1.375rem, 1rem + 1.1vw, 2rem);
 
@@ -65,6 +72,7 @@
   /* Forma */
   --wc-radius-control: 6px;
   --wc-radius-panel: 18px;
+  --wc-radius-bubble: 16px;
 
   /* Retícula */
   --wc-container: 1240px;
