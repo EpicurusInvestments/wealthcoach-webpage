@@ -1,5 +1,6 @@
 ---
 import BrandHorizon from './BrandHorizon.astro';
+import Imagen from './Imagen.astro';
 
 // Campos del prerregistro: solo datos de contacto. Nada de documentos ni datos financieros.
 // Los controles no llevan `name`: sin JS, un envío accidental no manda ningún dato (ni en la URL).
@@ -29,6 +30,18 @@ const fields = [
       </h2>
       <p class="cierre__lead">Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta.</p>
     </div>
+
+    <!-- Slot «orden» (banda 16:9): su borde superior repite la curva del arco; el formulario la traslapa. -->
+    <div class="cierre__escena">
+      <div class="cierre__foto">
+        <Imagen
+          nombre="orden"
+          alt="Imagen temporal de muestra: hileras de bloques alineados, en los verdes de la marca."
+          sizes="(min-width: 1240px) 1040px, (min-width: 640px) calc(100vw - 96px), calc(100vw - 32px)"
+          forma="curva"
+          tono="bosque"
+        />
+      </div>
 
     <div class="cierre__panel" data-cierre-panel>
       <form class="signup" aria-labelledby="cierre-title" data-signup>
@@ -77,6 +90,7 @@ const fields = [
       <p class="signup__done" role="status" tabindex="-1" data-signup-done hidden>
         Gracias, te avisaremos en cuanto puedas abrir tu cuenta.
       </p>
+    </div>
     </div>
 
     <p class="cierre__disclaimer">El prerregistro no implica la apertura de una cuenta ni la contratación de servicios.</p>
@@ -135,9 +149,24 @@ const fields = [
     text-wrap: balance;
   }
 
+  /* Escena: la banda de imagen y, encima, el panel del formulario que la traslapa. */
+  .cierre__escena {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  .cierre__foto {
+    display: grid;
+    width: min(100%, 1040px);
+  }
+
   /* Formulario sobre papel: el mismo lenguaje que los mockups, legible sobre el fondo de contraste. */
   .cierre__panel {
-    width: min(100%, 640px);
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2 * var(--wc-space-3), 640px);
+    margin-block-start: calc(-1 * var(--wc-space-8));
     padding: var(--wc-space-7) var(--wc-space-5);
     border-radius: var(--wc-radius-panel);
     background: var(--wc-paper);
@@ -338,6 +367,7 @@ const fields = [
   @media (min-width: 640px) {
     .cierre__panel {
       padding: var(--wc-space-8);
+      margin-block-start: calc(-1 * var(--wc-space-10));
     }
   }
 
@@ -345,6 +375,11 @@ const fields = [
     /* Como en Coach: el titular sube bajo la curva del arco. */
     .cierre__horizon {
       margin-block-end: calc(-1 * var(--wc-head-gap));
+    }
+
+    /* La banda asoma por arriba y a los lados del formulario. */
+    .cierre__panel {
+      margin-block-start: calc(-2 * var(--wc-space-10));
     }
   }
 </style>
