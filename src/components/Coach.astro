@@ -31,7 +31,7 @@ const limits = [
 <section id="coach" class="coach" aria-labelledby="coach-title" data-coach>
   <!-- El arco de la marca, a todo lo ancho, como horizonte de la sección. -->
   <div class="coach__horizon" aria-hidden="true">
-    <svg class="coach__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="xMidYMax meet" focusable="false">
+    <svg class="coach__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="none" focusable="false">
       <defs>
         <linearGradient id="coach-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
           <stop class="coach__arc-stop coach__arc-stop--1" offset="0"></stop>
@@ -122,10 +122,12 @@ const limits = [
     margin-block-end: var(--wc-space-6);
   }
 
+  /* Más plano que el del logotipo: el viewBox de 1356 × 172 se dibuja a 110 de alto (64 %). */
   .coach__arc {
     width: max(100%, 600px);
     max-width: none;
     height: auto;
+    aspect-ratio: 1356 / 110;
     margin-inline-start: 50%;
     translate: -50% 0;
   }
@@ -142,7 +144,9 @@ const limits = [
     stop-color: var(--wc-arc-3);
   }
 
+  /* Encima del arco: el arco se centra con translate y eso lo pinta en su propia capa. */
   .coach__head {
+    position: relative;
     display: grid;
     justify-items: center;
     row-gap: var(--wc-head-gap);
@@ -353,6 +357,12 @@ const limits = [
   }
 
   @media (min-width: 960px) {
+    /* El titular sube bajo la curva del arco, como la palabra bajo el arco del logotipo; los extremos del
+       arco bajan por los lados del titular sin tocarlo. */
+    .coach__horizon {
+      margin-block-end: calc(-1 * var(--wc-head-gap));
+    }
+
     .coach__body {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--wc-space-6);
