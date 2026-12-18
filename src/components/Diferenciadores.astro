@@ -1,4 +1,6 @@
 ---
+import Imagen from './Imagen.astro';
+
 const reasons = [
   {
     title: 'Todo tu patrimonio en un solo lugar.',
@@ -50,6 +52,18 @@ const options = [
       }
     </ol>
 
+    <!-- Cierre: el slot «metas» (4:3) junto al panel de opciones; la imagen toma la altura del panel. -->
+    <div class="closing">
+      <div class="closing__foto">
+        <Imagen
+          nombre="metas"
+          alt="Imagen temporal de muestra: bloques que suben como escalones, en los verdes de la marca."
+          sizes="(min-width: 1240px) 500px, (min-width: 960px) calc(40vw - 24px), calc(100vw - 32px)"
+          forma="panel"
+          tono="verde"
+        />
+      </div>
+
     <div class="options">
       <h3 class="options__title">Frente a otras opciones</h3>
       <ul class="options__list">
@@ -63,6 +77,7 @@ const options = [
           ))
         }
       </ul>
+    </div>
     </div>
   </div>
 </section>
@@ -133,12 +148,25 @@ const options = [
     text-wrap: pretty;
   }
 
-  /* Cierre: frente a otras opciones */
+  /* Cierre: la imagen y frente a otras opciones */
+  .closing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-6);
+    margin-block-start: var(--wc-block-gap);
+  }
+
+  .closing__foto {
+    display: grid;
+    min-width: 0;
+  }
+
   .options {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     row-gap: var(--wc-space-5);
-    margin-block-start: var(--wc-block-gap);
+    min-width: 0;
     padding: var(--wc-space-7) var(--wc-space-5);
     border: 1px solid var(--wc-line);
     border-radius: var(--wc-radius-panel);
@@ -207,18 +235,20 @@ const options = [
       grid-column: 7 / -1;
     }
 
-    .options {
+    /* Imagen en cinco columnas, panel en siete; la imagen se estira a la altura del panel (sin huecos). */
+    .closing {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--wc-space-6);
-      padding: var(--wc-space-8) var(--wc-space-9);
     }
 
-    .options__title {
-      grid-column: 1 / span 4;
+    .closing__foto {
+      grid-column: 1 / span 5;
     }
 
-    .options__list {
-      grid-column: 5 / -1;
+    .options {
+      grid-column: 6 / -1;
+      row-gap: var(--wc-space-6);
+      padding: var(--wc-space-8);
     }
   }
 </style>
