@@ -1,0 +1,444 @@
+---
+import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+
+const TAG = 'Ilustrativo: datos ficticios';
+
+// El mockup lleva solo esta pregunta y esta respuesta: sin recomendaciones, sin compra/venta, sin rendimientos.
+const QUESTION = '¿Qué parte de mi meta de retiro está cubierta hoy?';
+const ANSWER = 'Con tus datos de hoy, tu meta de retiro está cubierta en 41%. Te puedo mostrar el avance mes a mes.';
+
+const prompts = [
+  { text: '¿Cuánto es mi patrimonio neto hoy y cómo cambió desde el mes pasado?' },
+  { text: '¿En qué gasté más este trimestre?' },
+  { text: '¿Qué parte de mi meta de retiro está cubierta hoy?' },
+  { text: '¿Qué significa esta posición de mi portafolio?' },
+  { text: '¿Qué pasaría con mi meta si ahorro $5,000 más al mes?', simulation: true },
+];
+
+const trusts = [
+  'Usa solo los datos que autorizaste; no inventa cifras.',
+  'Si falta un dato, lo dice.',
+  'Toda simulación se identifica como tal y nunca como un hecho.',
+];
+
+const limits = [
+  'No da recomendaciones de inversión: esas las da tu asesor de Epicurus, documentadas y acordes a tu perfil.',
+  'No ejecuta operaciones ni mueve dinero.',
+  'No promete rendimientos ni predice mercados.',
+];
+---
+
+<section id="coach" class="coach" aria-labelledby="coach-title" data-coach>
+  <!-- El arco de la marca, a todo lo ancho, como horizonte de la sección. -->
+  <div class="coach__horizon" aria-hidden="true">
+    <svg class="coach__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="xMidYMax meet" focusable="false">
+      <defs>
+        <linearGradient id="coach-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+          <stop class="coach__arc-stop coach__arc-stop--1" offset="0"></stop>
+          <stop class="coach__arc-stop coach__arc-stop--2" offset="0.52"></stop>
+          <stop class="coach__arc-stop coach__arc-stop--3" offset="1"></stop>
+        </linearGradient>
+      </defs>
+      <path d={ARC_PATH} fill="url(#coach-arc-gradient)"></path>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <div class="coach__head">
+      <h2 id="coach-title" class="coach__title">
+        <span class="coach__line">Coach:</span>{' '}
+        <span class="coach__line">tu información, explicada.</span>
+      </h2>
+      <p class="coach__lead">
+        Un asistente que usa solo tus datos autorizados para ayudarte a entender tu información, nunca para decidir por
+        ti.
+      </p>
+    </div>
+
+    <div class="coach__body">
+      <div class="coach__demo">
+        <figure class="mock chat" aria-label="Ilustración de una conversación con el Coach, con datos ficticios" data-chat>
+          <div class="mock__head">
+            <p class="mock__title">Coach</p>
+            <p class="mock__tag">{TAG}</p>
+          </div>
+          <div class="chat__thread">
+            <p class="chat__msg chat__msg--user" data-chat-question>
+              <span class="visually-hidden">Usuario: </span>{QUESTION}
+            </p>
+            <p class="chat__msg chat__msg--coach" data-chat-answer>
+              <span class="chat__typing" data-chat-typing hidden aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="visually-hidden">Coach: </span><span data-chat-text>{ANSWER}</span>
+            </p>
+          </div>
+        </figure>
+        <p class="coach__disclaimer" data-coach-disclaimer>
+          Esto no es una recomendación de inversión. Para una recomendación, consulta a uno de nuestros analistas.
+        </p>
+      </div>
+
+      <div class="ask">
+        <h3 class="ask__title">Qué puedes preguntarle</h3>
+        <ul class="ask__list">
+          {
+            prompts.map((prompt) => (
+              <li class="ask__item">
+                <span>{prompt.text}</span>
+                {prompt.simulation && <span class="ask__flag">Simulación</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="coach__rules">
+      <div class="trust">
+        <h3 class="trust__title">Qué lo hace confiable</h3>
+        <ul class="trust__list">
+          {trusts.map((item) => <li class="trust__item">{item}</li>)}
+        </ul>
+      </div>
+      <div class="trust trust--limits">
+        <h3 class="trust__title">Qué NO hace</h3>
+        <ul class="trust__list">
+          {limits.map((item) => <li class="trust__item">{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .coach {
+    overflow: clip;
+    padding-block: var(--wc-section-gap-s) var(--wc-section-gap-l);
+    background: var(--wc-contrast);
+    color: var(--wc-on-contrast);
+  }
+
+  /* Horizonte: el arco ocupa todo el ancho; en pantallas angostas se recorta a los lados para no adelgazar. */
+  .coach__horizon {
+    margin-block-end: var(--wc-space-6);
+  }
+
+  .coach__arc {
+    width: max(100%, 600px);
+    max-width: none;
+    height: auto;
+    margin-inline-start: 50%;
+    translate: -50% 0;
+  }
+
+  .coach__arc-stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .coach__arc-stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .coach__arc-stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+
+  .coach__head {
+    display: grid;
+    justify-items: center;
+    row-gap: var(--wc-head-gap);
+    text-align: center;
+  }
+
+  .coach__title {
+    min-width: 0;
+    color: var(--wc-on-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-feature);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .coach__line {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .coach__lead {
+    max-width: 46ch;
+    color: var(--wc-on-contrast-muted);
+    font-size: var(--wc-text-lead);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  .coach__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--wc-block-gap);
+    margin-block-start: var(--wc-block-gap);
+  }
+
+  .coach__demo {
+    display: grid;
+    row-gap: var(--wc-space-5);
+    min-width: 0;
+  }
+
+  /* Conversación: una pregunta y una respuesta, en burbujas sobre el papel del mockup. */
+  .chat__thread {
+    display: grid;
+    gap: var(--wc-space-3);
+  }
+
+  .chat__msg {
+    position: relative;
+    max-width: 88%;
+    padding: var(--wc-space-3) var(--wc-space-4);
+    border-radius: var(--wc-radius-bubble);
+    font-size: var(--wc-text-base);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .chat__msg--user {
+    justify-self: end;
+    border-end-end-radius: var(--wc-space-1);
+    background: var(--wc-tint);
+    color: var(--wc-contrast);
+  }
+
+  .chat__msg--coach {
+    justify-self: start;
+    border-end-start-radius: var(--wc-space-1);
+    background: var(--wc-surface);
+    color: var(--wc-text);
+  }
+
+  /* Indicador de escritura: solo existe mientras se teclea la respuesta (lo muestra el script). */
+  .chat__typing:not([hidden]) {
+    position: absolute;
+    inset-block-start: var(--wc-space-3);
+    inset-inline-start: var(--wc-space-4);
+    display: flex;
+    gap: var(--wc-space-1);
+    align-items: center;
+    height: 1.5em;
+  }
+
+  .chat__typing span {
+    width: var(--wc-space-2);
+    height: var(--wc-space-2);
+    border-radius: 50%;
+    background: var(--wc-text-muted);
+    animation: chat-dot 0.9s ease-in-out infinite alternate;
+  }
+
+  .chat__typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .chat__typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes chat-dot {
+    from {
+      opacity: 0.3;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Leyenda obligatoria: junto al mockup, en tamaño de lectura y a contraste pleno. */
+  .coach__disclaimer {
+    max-width: 56ch;
+    padding-inline-start: var(--wc-space-4);
+    border-inline-start: 2px solid var(--wc-accent);
+    color: var(--wc-on-contrast);
+    font-size: var(--wc-text-base);
+    line-height: 1.55;
+  }
+
+  .ask {
+    min-width: 0;
+  }
+
+  .ask__title,
+  .trust__title {
+    color: var(--wc-on-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .ask__list {
+    margin: var(--wc-space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ask__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--wc-space-2) var(--wc-space-3);
+    padding-block: var(--wc-space-4);
+    border-block-start: 1px solid var(--wc-line-on-contrast);
+    color: var(--wc-on-contrast);
+    font-size: var(--wc-text-lead);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .ask__flag {
+    padding: 0 var(--wc-space-2);
+    border: 1px solid var(--wc-accent);
+    border-radius: 999px;
+    color: var(--wc-accent);
+    font-size: var(--wc-text-xs);
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  /* Qué lo hace confiable / Qué NO hace: dos columnas con la línea solo entre ellas. */
+  .coach__rules {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block-start: var(--wc-block-gap);
+    border-block-start: 1px solid var(--wc-line-on-contrast);
+  }
+
+  .trust {
+    min-width: 0;
+    padding-block: var(--wc-row-pad) 0;
+  }
+
+  .trust + .trust {
+    margin-block-start: var(--wc-row-pad);
+    border-block-start: 1px solid var(--wc-line-on-contrast);
+  }
+
+  .trust__list {
+    margin: var(--wc-space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trust__item {
+    display: grid;
+    grid-template-columns: var(--wc-space-5) minmax(0, 1fr);
+    column-gap: var(--wc-space-3);
+    padding-block: var(--wc-space-2);
+    color: var(--wc-on-contrast);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .trust__item::before {
+    content: '';
+    height: 1px;
+    margin-block-start: 0.78em;
+    background: var(--wc-soft-green);
+  }
+
+  .trust--limits .trust__item::before {
+    background: var(--wc-accent);
+  }
+
+  @media (min-width: 960px) {
+    .coach__body {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--wc-space-6);
+      align-items: start;
+    }
+
+    .coach__demo {
+      grid-column: 1 / span 6;
+    }
+
+    .ask {
+      grid-column: 8 / -1;
+    }
+
+    .coach__rules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trust {
+      padding-inline-end: var(--wc-space-8);
+    }
+
+    .trust + .trust {
+      margin-block-start: 0;
+      padding-inline: var(--wc-space-8) 0;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--wc-line-on-contrast);
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-coach]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: al entrar en vista, aparece la pregunta y el Coach "escribe" la respuesta. Una vez.
+  // Sin JS o con movimiento reducido, la conversación completa ya está en el HTML.
+  const question = section?.querySelector<HTMLElement>('[data-chat-question]');
+  const answer = section?.querySelector<HTMLElement>('[data-chat-answer]');
+  const typing = section?.querySelector<HTMLElement>('[data-chat-typing]');
+  const text = section?.querySelector<HTMLElement>('[data-chat-text]');
+
+  if (section && question && answer && typing && text && !reduced) {
+    const full = text.textContent ?? '';
+    // El texto completo sigue maquetado (la parte pendiente, invisible): la burbuja no cambia de tamaño al teclear.
+    const typed = document.createElement('span');
+    const pending = document.createElement('span');
+    pending.style.visibility = 'hidden';
+    pending.textContent = full;
+    text.replaceChildren(typed, pending);
+    gsap.set([question, answer], { autoAlpha: 0 });
+
+    const progress = { chars: 0 };
+    gsap
+      .timeline({
+        scrollTrigger: { trigger: section.querySelector('[data-chat]'), start: 'top 75%', once: true },
+        onComplete: () => {
+          text.textContent = full;
+          section.dataset.revealed = 'done';
+        },
+      })
+      .fromTo(question, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out' })
+      .set(answer, { autoAlpha: 1 }, '+=0.2')
+      .call(() => {
+        typing.hidden = false;
+      })
+      .call(
+        () => {
+          typing.hidden = true;
+        },
+        undefined,
+        '+=0.9',
+      )
+      .to(progress, {
+        chars: full.length,
+        duration: full.length / 40,
+        ease: 'none',
+        onUpdate: () => {
+          const count = Math.round(progress.chars);
+          typed.textContent = full.slice(0, count);
+          pending.textContent = full.slice(count);
+        },
+      });
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>

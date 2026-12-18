@@ -48,11 +48,14 @@ src/
   components/Diferenciadores.astro
   components/ComoFunciona.astro
   components/Funciones.astro
+  components/Coach.astro
+  components/Confianza.astro
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
-  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona y Funciones
+  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach y Confianza
 tests/hero.spec.ts    Pruebas de Playwright del Hero
 tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
 tests/pasos-funciones.spec.ts  Pruebas de Cómo funciona y Funciones
+tests/coach-confianza.spec.ts  Pruebas de Coach y Confianza (cumplimiento, leyenda, equipo de muestra)
 tests/helpers.ts      Utilidades compartidas de las pruebas
 ```
 
@@ -63,7 +66,8 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 - Colores: solo a través de los tokens `--wc-*` de `src/styles/tokens.css`. Los derivados (`--wc-paper`, `--wc-line`, etc.) son mezclas de la paleta, no tonos nuevos.
 - Tipografía: Instrument Serif para titulares, Inter para cuerpo e interfaz, JetBrains Mono para cifras.
 - Logotipo: el reducido no se usa por debajo de 240 px de ancho (guía de TI).
-- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`.
+- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`. Coach lo usa a todo lo ancho como horizonte y Confianza corona con él cada sello.
+- Sobre el fondo de contraste (Coach) el texto y las líneas usan `--wc-on-contrast`, `--wc-on-contrast-muted` y `--wc-line-on-contrast`.
 
 ## Ritmo vertical
 
@@ -79,7 +83,7 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Al cargar, el titular sube línea por línea y el texto aparece después.
 - En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
-- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista.
+- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
 
 ## Cumplimiento
@@ -89,6 +93,8 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Sin logos de terceros. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
 - El mockup de Portafolio muestra solo valor y peso de cada posición: sin P&L ni rendimientos. Hay una prueba que lo verifica.
 - Cómo funciona no promete plazos de apertura.
+- El mockup del Coach lleva solo una pregunta y una respuesta, sin recomendaciones, compra/venta ni rendimientos, con la etiqueta "Ilustrativo: datos ficticios" y la leyenda obligatoria visible debajo, en tamaño de lectura. Hay pruebas que lo verifican.
+- El equipo de Confianza es de muestra: monogramas neutros (sin rostros) y la marca "Contenido de muestra; se sustituye por nombres, fotos y trayectoria reales.". La tabla interna de lo que se puede y no se puede decir no se publica.
 
 ## Lint de diseño (Hallmark, manual)
 
