@@ -412,11 +412,13 @@ const services = [
   /* Escritorio: tres filas que alternan anchos (7 y 5 columnas de 12). */
   @media (min-width: 960px) {
     .bento {
+      /* Aire a cada lado de la línea divisoria vertical: ni el texto ni los mockups la tocan. */
+      --bento-gutter: var(--wc-space-8);
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
 
     .tile {
-      padding: var(--wc-space-8) var(--wc-space-7);
+      padding: var(--wc-space-8) var(--bento-gutter);
     }
 
     .tile--patrimonio,
