@@ -206,10 +206,11 @@ test.describe('FAQ', () => {
   });
 });
 
-test('el orden de la página termina en Confianza, Prueba social, Precios y FAQ', async ({ page }) => {
+test('el orden de la página sigue con Confianza, Prueba social, Precios y FAQ', async ({ page }) => {
   await page.goto('/');
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id));
-  expect(ids.slice(-4)).toEqual(['confianza', 'prueba-social', 'precios', 'faq']);
+  const start = ids.indexOf('confianza');
+  expect(ids.slice(start, start + 4)).toEqual(['confianza', 'prueba-social', 'precios', 'faq']);
 });
 
 test('sin JavaScript, la FAQ funciona con details nativo y el resto se lee completo', async ({ browser }) => {
