@@ -1,5 +1,6 @@
 ---
 import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+import Imagen from './Imagen.astro';
 
 const facts = [
   {
@@ -65,6 +66,18 @@ const team = [
       }
     </ul>
 
+    <!-- Equipo y slot «acompañamiento» (4:3): la imagen se estira a la altura del bloque de equipo. -->
+    <div class="company">
+      <div class="company__foto">
+        <Imagen
+          nombre="acompanamiento"
+          alt="Imagen temporal de muestra: dos figuras abstractas, una junto a la otra, en los verdes de la marca."
+          sizes="(min-width: 1240px) 608px, (min-width: 960px) calc(50vw - 72px), calc(100vw - 32px)"
+          forma="panel"
+          tono="verde"
+        />
+      </div>
+
     <div class="team" data-team>
       <h3 class="team__title">
         Detrás de WealthCoach está Epicurus, Asesor en Inversiones registrado ante la CNBV desde 2016.
@@ -87,6 +100,7 @@ const team = [
       <p class="team__note" data-team-sample>
         Contenido de muestra; se sustituye por nombres, fotos y trayectoria reales.
       </p>
+    </div>
     </div>
   </div>
 </section>
@@ -187,11 +201,24 @@ const team = [
     text-wrap: balance;
   }
 
+  .company {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-head-gap) var(--wc-space-6);
+    margin-block-start: var(--wc-block-gap);
+  }
+
+  .company__foto {
+    display: grid;
+    min-width: 0;
+  }
+
   /* Equipo (versión demo): monograma neutro en el verde de la marca, sin rostros. */
   .team {
     display: grid;
+    align-content: start;
     justify-items: start;
-    margin-block-start: var(--wc-block-gap);
+    min-width: 0;
   }
 
   .team__title {
@@ -267,9 +294,23 @@ const team = [
 
   @media (min-width: 960px) {
     .facts,
-    .seals,
-    .team__list {
+    .seals {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Equipo a la izquierda (seis columnas), imagen a la derecha a la altura del bloque: sin huecos. */
+    .company {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .company__foto {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .team {
+      grid-column: 1;
+      grid-row: 1;
     }
 
     .seals {

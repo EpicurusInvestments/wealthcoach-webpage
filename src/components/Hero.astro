@@ -1,5 +1,5 @@
 ---
-import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+import Imagen from './Imagen.astro';
 
 // Datos ficticios del panel ilustrativo.
 // Activos 1,412,600 + 612,450 + 386,900 = 2,411,950; menos deudas 227,600 = 2,184,350.
@@ -47,16 +47,17 @@ const goals = [
   </div>
 
   <div class="hero__visual">
-    <svg class="hero__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" data-intro>
-      <defs>
-        <linearGradient id="hero-arc-gradient" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
-          <stop class="hero__arc-stop hero__arc-stop--1" offset="0"></stop>
-          <stop class="hero__arc-stop hero__arc-stop--2" offset="0.52"></stop>
-          <stop class="hero__arc-stop hero__arc-stop--3" offset="1"></stop>
-        </linearGradient>
-      </defs>
-      <path d={ARC_PATH} fill="url(#hero-arc-gradient)"></path>
-    </svg>
+    <!-- Slot «hero» (3:2): el arco del logotipo corona la imagen y el panel Patrimonio la traslapa. -->
+    <div class="hero__foto">
+      <Imagen
+        nombre="hero"
+        alt="Imagen temporal de muestra: composición abstracta en los verdes de la marca."
+        sizes="(min-width: 1240px) 680px, (min-width: 960px) calc(58vw - 80px), calc(100vw - 32px)"
+        prioridad
+        forma="arco"
+        tono="verde"
+      />
+    </div>
 
     <figure class="panel" aria-label="Ilustración del panel Patrimonio de la app WealthCoach, con datos ficticios" data-intro>
       <div class="panel__grid">
@@ -232,33 +233,28 @@ const goals = [
   }
 
 
-  /* Visual: arco + panel */
+  /* Visual: imagen bajo el arco + panel que la traslapa */
   .hero__visual {
+    display: grid;
     min-width: 0;
     margin-block-start: var(--wc-space-7);
   }
 
-  .hero__arc {
-    width: 100%;
-    height: auto;
-    margin-block-end: var(--wc-space-2);
-    padding-inline: var(--wc-space-3);
+  .hero__foto {
+    min-width: 0;
   }
 
-  .hero__arc-stop--1 {
-    stop-color: var(--wc-arc-1);
-  }
-
-  .hero__arc-stop--2 {
-    stop-color: var(--wc-arc-2);
-  }
-
-  .hero__arc-stop--3 {
-    stop-color: var(--wc-arc-3);
+  /* El arco se dibuja con la entrada: oculto solo si habrá animación (como los demás [data-intro]). */
+  :global(html.motion-ready) .hero__foto :global(.imagen__arco) {
+    opacity: 0;
   }
 
   .panel {
+    position: relative;
+    z-index: 1;
     min-width: 0;
+    margin-block-start: calc(-1 * var(--wc-space-8));
+    margin-inline: var(--wc-space-3);
   }
 
   .panel__grid {
@@ -477,7 +473,8 @@ const goals = [
   /* Escritorio: texto a la izquierda; arco y panel a la derecha, el arco a la altura del logotipo. */
   @media (min-width: 960px) {
     .hero {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* Texto en cinco partes y visual en siete: la imagen necesita ancho para asomar junto al panel. */
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       /* El panel es más alto que el texto: las filas vacías de arriba y abajo reparten lo que sobra,
          y la columna de texto queda centrada en bloque frente al panel. */
       grid-template-rows: 1fr auto auto 1fr;
@@ -505,9 +502,24 @@ const goals = [
       margin-block-start: calc(-1 * var(--wc-space-9));
     }
 
+    /* Collage en una sola pantalla: la imagen (3:2) ocupa el ancho del visual bajo el arco y el panel,
+       en dos tercios del ancho, sube hasta justo bajo la cúpula; la imagen asoma arriba y a su derecha.
+       Los márgenes en % se miden contra el ancho del visual: la imagen mide 66.667% de alto. */
+    .panel {
+      width: 80%;
+      margin-block-start: -56.667%;
+      margin-inline: 0;
+    }
+
     .hero__title {
       font-size: clamp(3rem, 1rem + 3.6vw, 5rem);
       text-wrap: balance;
+    }
+  }
+  /* Con ancho de sobra, el panel cede un tercio del visual a la imagen. */
+  @media (min-width: 1280px) {
+    .panel {
+      width: 66%;
     }
   }
 </style>
@@ -552,7 +564,7 @@ const goals = [
 
         if (desktop) {
           intro
-            .fromTo('.hero__arc', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
+            .fromTo('.hero__foto .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
             .fromTo('.panel', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.7)
             // Bajo la celda Patrimonio, cuentas y metas se despliegan una tras otra, por tiempo y no por scroll:
             // el panel queda completo antes de que haga falta bajar.
@@ -568,7 +580,7 @@ const goals = [
           // En móvil el arco y el panel están bajo el pliegue: se revelan con el scroll.
           gsap
             .timeline({ scrollTrigger: { trigger: '.hero__visual', start: 'top 92%', end: 'top 40%', scrub: 0.6 } })
-            .fromTo('.hero__arc', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0)
+            .fromTo('.hero__foto .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0)
             .fromTo('.panel', { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: 'none' }, 0.15)
             .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0.45);
 

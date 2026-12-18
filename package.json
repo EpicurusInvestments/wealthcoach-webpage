@@ -4,9 +4,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "imagenes": "node scripts/imagenes.mjs",
+    "imagenes:placeholders": "node scripts/placeholders.mjs",
+    "predev": "node scripts/imagenes.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/imagenes.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "precheck": "node scripts/imagenes.mjs",
     "check": "astro check",
     "test": "playwright test",
     "test:install": "playwright install chromium"
@@ -20,6 +25,7 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }

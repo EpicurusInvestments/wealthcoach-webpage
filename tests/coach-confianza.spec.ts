@@ -160,8 +160,9 @@ test.describe('Confianza y seguridad', () => {
     await expect(note).toBeVisible();
     expect((await team.innerText()).toLowerCase()).toContain('muestra');
 
-    // Sin fotografías ni logotipos de terceros en la sección.
-    await expect(page.locator('#confianza img')).toHaveCount(0);
+    // El equipo no lleva fotografías ni logotipos de terceros: solo monogramas.
+    // (La imagen «acompañamiento» de la sección va aparte, fuera de [data-team].)
+    await expect(team.locator('img')).toHaveCount(0);
   });
 
   test('sin desbordamiento horizontal ni términos prohibidos', async ({ page }) => {
