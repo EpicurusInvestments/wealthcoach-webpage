@@ -251,13 +251,13 @@ const services = [
     text-wrap: balance;
   }
 
-  /* Bento: celdas separadas por líneas finas (el fondo de la rejilla asoma entre ellas), sin cajas. */
+  /* Bento: celdas separadas por líneas finas, sin cajas. Cada divisoria es el borde de la celda que queda
+     después de ella (arriba o a la derecha); la rejilla y las celdas no pintan fondo, así que los bordes
+     exteriores quedan libres aunque el navegador redondee el ancho de las columnas. */
   .bento {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1px;
     margin-block-start: var(--wc-head-gap);
-    background: var(--wc-line);
   }
 
   .tile {
@@ -266,7 +266,11 @@ const services = [
     gap: var(--wc-space-3);
     min-width: 0;
     padding-block: var(--wc-row-pad);
-    background: var(--wc-surface);
+  }
+
+  /* Móvil: una línea entre celdas consecutivas. */
+  .tile + .tile {
+    border-block-start: 1px solid var(--wc-line);
   }
 
   .tile__title {
@@ -441,6 +445,18 @@ const services = [
     .tile--carga {
       grid-row: 2;
       grid-column: 6 / -1;
+    }
+
+    /* Divisorias solo entre celdas: la fila 1 no lleva línea arriba y la vertical es el borde izquierdo
+       de la columna derecha. Ninguna celda lleva borde hacia el exterior de la rejilla. */
+    .tile.tile--flujos {
+      border-block-start: 0;
+    }
+
+    .tile--flujos,
+    .tile--carga,
+    .tile--servicio {
+      border-inline-start: 1px solid var(--wc-line);
     }
 
     /* Las celdas pegadas al borde de la rejilla no llevan aire hacia afuera. */
