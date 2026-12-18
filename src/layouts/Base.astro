@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/mockup.css';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -69,6 +70,7 @@ const ogImage = Astro.site ? new URL('/iconos/WC_app_oscuro_1024px.png', Astro.s
     <main id="contenido">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
 
