@@ -6,16 +6,14 @@
   <div class="wrap price__inner">
     <h2 id="price-title" class="price__title">Un modelo claro, sin letras chiquitas.</h2>
 
-    <div class="price__body">
-      <p class="price__model" data-price-line>
-        Cobramos una comisión sobre los activos que administramos, cobrada mensualmente. Tu comisión exacta se acuerda
-        antes de firmar. Los costos de Interactive Brokers se cobran aparte.
-      </p>
-      <p class="price__app" data-price-line>
-        La app WealthCoach está incluida, sin costo adicional, y podrás acceder a su versión extendida cuando seas
-        cliente de Epicurus.
-      </p>
-    </div>
+    <p class="price__model" data-price-line>
+      Cobramos una comisión sobre los activos que administramos, cobrada mensualmente. Tu comisión exacta se acuerda
+      antes de firmar. Los costos de Interactive Brokers se cobran aparte.
+    </p>
+    <p class="price__app" data-price-line>
+      La app WealthCoach está incluida, sin costo adicional, y podrás acceder a su versión extendida cuando seas
+      cliente de Epicurus.
+    </p>
   </div>
 </section>
 
@@ -28,7 +26,6 @@
   .price__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--wc-head-gap);
   }
 
   .price__title {
@@ -42,16 +39,12 @@
     letter-spacing: -0.01em;
     overflow-wrap: break-word;
     text-wrap: balance;
+    margin-block-end: var(--wc-head-gap);
   }
 
-  .price__body {
-    display: grid;
-    row-gap: var(--wc-space-6);
-    min-width: 0;
-  }
-
-  /* El modelo, en serif: la transparencia es el contenido. En escritorio crece a enunciado. */
+  /* El modelo, en serif y a tamaño de subtítulo: claramente por debajo del titular. */
   .price__model {
+    min-width: 0;
     max-width: 30ch;
     color: var(--wc-contrast);
     font-family: var(--wc-font-heading);
@@ -61,7 +54,9 @@
   }
 
   .price__app {
+    min-width: 0;
     max-width: 52ch;
+    margin-block-start: var(--wc-space-6);
     padding-block-start: var(--wc-space-6);
     border-block-start: 1px solid var(--wc-line-strong);
     font-size: var(--wc-text-lead);
@@ -81,24 +76,16 @@
       max-width: none;
     }
 
-    /* El modelo pasa a enunciado: grande, en diez columnas; la nota de la app queda debajo, a la derecha. */
-    .price__body {
-      grid-column: 1 / span 10;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      column-gap: var(--wc-space-6);
-      row-gap: var(--wc-block-gap);
-    }
-
+    /* Bajo el titular, el modelo a la izquierda y la nota de la app a la derecha, arrancando a la misma altura. */
     .price__model {
-      grid-column: 1 / -1;
-      max-width: 32ch;
-      color: var(--wc-text);
-      font-size: var(--wc-text-statement);
-      line-height: 1.12;
+      grid-column: 1 / span 6;
+      grid-row: 2;
     }
 
     .price__app {
-      grid-column: 5 / -1;
+      grid-column: 8 / -1;
+      grid-row: 2;
+      margin-block-start: 0;
     }
   }
 </style>
@@ -120,7 +107,7 @@
         duration: 0.9,
         stagger: 0.2,
         ease: 'expo.out',
-        scrollTrigger: { trigger: section.querySelector('.price__body'), start: 'top 85%', once: true },
+        scrollTrigger: { trigger: section.querySelector('.price__model'), start: 'top 85%', once: true },
         onComplete: () => {
           section.dataset.revealed = 'done';
         },
