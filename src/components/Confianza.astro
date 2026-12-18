@@ -1,0 +1,307 @@
+---
+import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+
+const facts = [
+  {
+    title: 'Custodia',
+    text: 'Tu dinero y tus valores quedan en una cuenta a tu nombre en Interactive Brokers, que opera en más de 170 mercados en 40 países. IBKR es quien resguarda tu dinero; Epicurus te asesora o gestiona tus inversiones, pero no puede retirarlo ni transferirlo a terceros.',
+  },
+  {
+    title: 'Seguridad de datos',
+    text: 'Validamos tu identidad con identificación, selfie y prueba de vida, con tu consentimiento expreso para usar datos biométricos. Tus datos se alojan en AWS, en México, con cifrado.',
+  },
+  {
+    title: 'Regulación',
+    text: 'Epicurus Fund Management, Asesor Independiente, S.A.P.I. de C.V. es Asesor en Inversiones inscrito en el Registro de Asesores en Inversiones que lleva la CNBV, folios 111746 y 30031. La CNBV supervisa exclusivamente los servicios de administración de cartera y de asesoría de inversión individualizada; no supervisa otros servicios, como la app WealthCoach.',
+  },
+];
+
+const seals = [
+  'Nunca mostramos una cifra que no venga de tus datos.',
+  'Te decimos cuando falta información.',
+  'Toda simulación está marcada como simulación.',
+];
+
+// Equipo en versión demo: sin nombres ni fotos reales; el monograma es neutro.
+const team = [
+  { name: 'Nombre Apellido', role: 'Dirección General' },
+  { name: 'Nombre Apellido', role: 'Asesoría de Inversiones' },
+  { name: 'Nombre Apellido', role: 'Cumplimiento' },
+];
+---
+
+<section id="confianza" class="conf" aria-labelledby="conf-title" data-confianza>
+  <div class="wrap">
+    <h2 id="conf-title" class="conf__title">Hecho para que confíes.</h2>
+
+    <div class="facts">
+      {
+        facts.map((fact) => (
+          <div class="fact">
+            <h3 class="fact__title">{fact.title}</h3>
+            <p class="fact__text">{fact.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <ul class="seals" data-seals>
+      {
+        seals.map((seal, index) => (
+          <li class="seal" data-seal>
+            <svg class="seal__arc" viewBox={ARC_VIEWBOX} aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id={`seal-arc-${index}`} gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+                  <stop class="seal__stop seal__stop--1" offset="0" />
+                  <stop class="seal__stop seal__stop--2" offset="0.52" />
+                  <stop class="seal__stop seal__stop--3" offset="1" />
+                </linearGradient>
+              </defs>
+              <path d={ARC_PATH} fill={`url(#seal-arc-${index})`} />
+            </svg>
+            <p class="seal__text">{seal}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="team" data-team>
+      <h3 class="team__title">
+        Detrás de WealthCoach está Epicurus, Asesor en Inversiones registrado ante la CNBV desde 2016.
+      </h3>
+      <ul class="team__list">
+        {
+          team.map((member) => (
+            <li class="member">
+              <span class="member__avatar" aria-hidden="true">
+                NA
+              </span>
+              <span class="member__info">
+                <span class="member__name">{member.name}</span>
+                <span class="member__role">{member.role}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="team__note" data-team-sample>
+        Contenido de muestra; se sustituye por nombres, fotos y trayectoria reales.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .conf {
+    padding-block: var(--wc-section-gap) var(--wc-section-gap-l);
+    background: var(--wc-background);
+  }
+
+  .conf__title {
+    min-width: 0;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Custodia, datos y regulación: columnas sobre una línea, en tamaño de lectura. */
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-2) var(--wc-space-8);
+    margin-block-start: var(--wc-head-gap);
+  }
+
+  .fact {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-3);
+    min-width: 0;
+    padding-block: var(--wc-row-pad);
+    border-block-start: 1px solid var(--wc-line-strong);
+  }
+
+  .fact__title {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .fact__text {
+    max-width: 52ch;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Sellos: insignias coronadas por el arco de la marca. */
+  .seals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-4);
+    margin: var(--wc-block-gap) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seal {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-4);
+    min-width: 0;
+    padding: var(--wc-space-6);
+    border: 1px solid var(--wc-line-strong);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-paper);
+  }
+
+  /* El arco corona la insignia a todo su ancho, como en el logotipo. */
+  .seal__arc {
+    width: 100%;
+    height: auto;
+  }
+
+  .seal__stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .seal__stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .seal__stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+
+  .seal__text {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* Equipo (versión demo): monograma neutro en el verde de la marca, sin rostros. */
+  .team {
+    display: grid;
+    justify-items: start;
+    margin-block-start: var(--wc-block-gap);
+  }
+
+  .team__title {
+    max-width: 30ch;
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .team__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--wc-space-6);
+    width: 100%;
+    margin: var(--wc-head-gap) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .member {
+    display: flex;
+    align-items: center;
+    gap: var(--wc-space-4);
+    min-width: 0;
+    padding-block: var(--wc-space-5);
+    border-block-start: 1px solid var(--wc-line);
+  }
+
+  .member__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--wc-space-9);
+    height: var(--wc-space-9);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--wc-arc-2), var(--wc-arc-3));
+    color: var(--wc-soft-green);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    line-height: 1;
+  }
+
+  .member__info {
+    display: grid;
+    gap: var(--wc-space-1);
+    min-width: 0;
+  }
+
+  .member__name {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-lead);
+    line-height: 1.2;
+  }
+
+  .member__role {
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+  }
+
+  .team__note {
+    margin-block-start: var(--wc-space-4);
+    padding: var(--wc-space-2) var(--wc-space-4);
+    border: 1px dashed var(--wc-accent);
+    border-radius: var(--wc-radius-control);
+    color: var(--wc-text);
+    font-size: var(--wc-text-sm);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 960px) {
+    .facts,
+    .seals,
+    .team__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .seals {
+      gap: var(--wc-space-6);
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-confianza]');
+  const { gsap, reduced } = initMotion();
+
+  // Una sola idea: los tres sellos aparecen escalonados al entrar en vista. Una vez.
+  if (section && !reduced) {
+    gsap.fromTo(
+      section.querySelectorAll('[data-seal]'),
+      { autoAlpha: 0, y: 16 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: section.querySelector('[data-seals]'), start: 'top 85%', once: true },
+        onComplete: () => {
+          section.dataset.revealed = 'done';
+        },
+      },
+    );
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>
