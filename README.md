@@ -53,13 +53,17 @@ src/
   components/PruebaSocial.astro
   components/Precios.astro
   components/Faq.astro
+  components/Prerregistro.astro
+  components/Footer.astro
+  components/BrandHorizon.astro  Arco de marca aplanado a todo lo ancho (Coach y Cierre)
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
-  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios y FAQ
+  pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios, FAQ y Cierre (el footer va en Base.astro)
 tests/hero.spec.ts    Pruebas de Playwright del Hero
 tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
 tests/pasos-funciones.spec.ts  Pruebas de Cómo funciona y Funciones
 tests/coach-confianza.spec.ts  Pruebas de Coach y Confianza (cumplimiento, leyenda, equipo de muestra)
 tests/prueba-precios-faq.spec.ts  Pruebas de Prueba social, Precios y FAQ (sin cifras, testimonios de muestra, acordeón sin JS)
+tests/cierre-footer.spec.ts  Pruebas del Cierre (formulario sin red, validación, CTA) y del footer legal
 tests/helpers.ts      Utilidades compartidas de las pruebas
 ```
 
@@ -70,7 +74,7 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 - Colores: solo a través de los tokens `--wc-*` de `src/styles/tokens.css`. Los derivados (`--wc-paper`, `--wc-line`, etc.) son mezclas de la paleta, no tonos nuevos.
 - Tipografía: Instrument Serif para titulares, Inter para cuerpo e interfaz, JetBrains Mono para cifras.
 - Logotipo: el reducido no se usa por debajo de 240 px de ancho (guía de TI).
-- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`. Coach lo usa a todo lo ancho como horizonte y Confianza corona con él cada sello.
+- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`. Coach y el Cierre lo usan a todo lo ancho como horizonte (componente BrandHorizon) y Confianza corona con él cada sello.
 - Sobre el fondo de contraste (Coach) el texto y las líneas usan `--wc-on-contrast`, `--wc-on-contrast-muted` y `--wc-line-on-contrast`.
 
 ## Ritmo vertical
@@ -87,7 +91,7 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Al cargar, el titular sube línea por línea y el texto aparece después.
 - En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
-- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados; en Prueba social, los dos testimonios se asientan uno tras otro; en Precios, el modelo y la nota de la app suben uno tras otro; en FAQ, las preguntas se asientan al entrar y el acordeón abre y cierra con una transición de altura.
+- Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados; en Prueba social, los dos testimonios se asientan uno tras otro; en Precios, el modelo y la nota de la app suben uno tras otro; en FAQ, las preguntas se asientan al entrar y el acordeón abre y cierra con una transición de altura; en el Cierre, el panel del formulario sube al entrar y el botón se eleva levemente al pasar el cursor (sin elevación con movimiento reducido). El footer no se anima.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
 - La FAQ usa `<details name="faq">`: sin JavaScript o con movimiento reducido el navegador ya mantiene una sola pregunta abierta; con movimiento, el script quita `name` y hace la transición y la exclusividad.
 
@@ -103,6 +107,9 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - Precios no muestra cifras, porcentajes ni rangos (las comisiones siguen en revisión). Hay una prueba que lo verifica.
 - Los testimonios de Prueba social son de muestra, con monograma neutro y la marca "Testimonios de muestra; en producción se usan testimonios reales con autorización escrita."; no hablan de rendimientos.
 - La FAQ publica solo las 8 preguntas aprobadas; monto mínimo, impuestos y "qué pasa con mis datos" siguen pendientes y no aparecen.
+- Prerregistro sin backend: el envío se valida en el navegador y solo muestra la confirmación; no hay ninguna petición de red (hay una prueba que lo verifica). Los controles no llevan `name`, así que sin JS un envío no incluye datos. El destino (AWS) está pendiente: `// TODO: endpoint de prerregistro (AWS) pendiente de definir` en `Prerregistro.astro`.
+- El formulario pide solo nombre, correo, teléfono y la aceptación del aviso de privacidad; nada de documentos ni datos financieros.
+- Los enlaces de documentos del footer (`href="#"`) y del aviso de privacidad (`#aviso-privacidad`) son placeholders hasta tener los archivos. El WhatsApp del footer es un número de muestra y no se enlaza.
 
 ## Lint de diseño (Hallmark, manual)
 
