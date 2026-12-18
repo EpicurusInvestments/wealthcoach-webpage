@@ -1,0 +1,52 @@
+---
+// Horizonte de marca: el arco del logotipo a todo lo ancho y aplanado, para las bandas de contraste
+// (Coach y Cierre). Cada sección lo envuelve en un contenedor propio que decide el espacio de abajo y
+// cuánto sube el titular bajo la curva (los estilos con ámbito no alcanzan la raíz de otro componente).
+import { ARC_PATH, ARC_VIEWBOX } from '../lib/brand';
+
+interface Props {
+  /** Prefijo único para el id del degradado (dos horizontes en la misma página no deben compartirlo). */
+  id: string;
+}
+
+const { id } = Astro.props;
+const gradientId = `${id}-arc-gradient`;
+---
+
+<div class="horizon" aria-hidden="true">
+  <svg class="horizon__arc" viewBox={ARC_VIEWBOX} preserveAspectRatio="none" focusable="false">
+    <defs>
+      <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+        <stop class="horizon__stop horizon__stop--1" offset="0"></stop>
+        <stop class="horizon__stop horizon__stop--2" offset="0.52"></stop>
+        <stop class="horizon__stop horizon__stop--3" offset="1"></stop>
+      </linearGradient>
+    </defs>
+    <path d={ARC_PATH} fill={`url(#${gradientId})`}></path>
+  </svg>
+</div>
+
+<style>
+  /* El arco ocupa todo el ancho; en pantallas angostas se recorta a los lados para no adelgazar.
+     Más plano que el del logotipo: el viewBox de 1356 × 172 se dibuja a 110 de alto (64 %). */
+  .horizon__arc {
+    width: max(100%, 600px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1356 / 110;
+    margin-inline-start: 50%;
+    translate: -50% 0;
+  }
+
+  .horizon__stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .horizon__stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .horizon__stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+</style>

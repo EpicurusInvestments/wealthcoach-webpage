@@ -1,0 +1,238 @@
+---
+// Documentos: por ahora solo títulos; los enlaces son placeholders hasta tener los archivos.
+const documents = [
+  'Términos y condiciones de uso de la plataforma',
+  'Aviso de Privacidad',
+  'Solicitud de derechos ARCO',
+  'Formato de reclamaciones',
+  'Marco General de actuación',
+  'Guía de servicios de inversión',
+];
+
+const notices = [
+  {
+    title: 'Registro',
+    text: 'Epicurus Fund Management, Asesor Independiente, S.A.P.I. de C.V. es Asesor en Inversiones inscrito en el Registro de Asesores en Inversiones que lleva la CNBV, folios 111746 y 30031. La CNBV supervisa exclusivamente los servicios de administración de cartera y de asesoría de inversión individualizada; no supervisa otros servicios, como la app WealthCoach.',
+  },
+  {
+    title: 'Riesgo de inversión',
+    text: 'Toda inversión implica riesgos, incluida la pérdida del capital invertido. No es posible asegurar rendimiento alguno. Los rendimientos pasados no son indicativos de rendimientos futuros.',
+  },
+  {
+    title: 'Riesgo cambiario',
+    text: 'Las cuentas en Interactive Brokers tienen el dólar estadounidense como moneda base; su valor en pesos varía con el tipo de cambio.',
+  },
+  {
+    title: 'Simulaciones',
+    text: 'Toda simulación se identifica como tal y no constituye una recomendación ni una promesa de resultados.',
+  },
+  {
+    title: 'Custodia',
+    text: 'Los recursos y valores permanecen en custodia de Interactive Brokers, en una cuenta a nombre del cliente. Epicurus no recibe ni resguarda recursos de sus clientes.',
+  },
+  {
+    title: 'Prerregistro',
+    text: 'El prerregistro no implica la apertura de una cuenta ni la contratación de servicios.',
+  },
+];
+---
+
+<footer class="legal" aria-labelledby="legal-title" data-footer>
+  <div class="wrap legal__inner">
+    <h2 id="legal-title" class="visually-hidden">Información legal</h2>
+
+    <div class="legal__top">
+      <a class="legal__brand" href="/" aria-label="WealthCoach by Epicurus, inicio">
+        <img src="/brand/WC_O5_principal_color.svg" alt="" width="240" height="100" />
+      </a>
+
+      <nav class="legal__block legal__block--docs" aria-labelledby="legal-docs-title">
+        <h3 id="legal-docs-title" class="legal__heading">Documentos</h3>
+        <ul class="legal__list">
+          {
+            documents.map((title) => (
+              <li>
+                <a class="legal__link" href="#">
+                  {title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="legal__block legal__block--ueac" data-ueac>
+        <h3 class="legal__heading">Atención a clientes (UEAC)</h3>
+        <ul class="legal__list">
+          <li><a class="legal__link" href="tel:+525552801216">55 5280-1216</a></li>
+          <li><a class="legal__link" href="mailto:info@epicurus.com.mx">info@epicurus.com.mx</a></li>
+          <!-- Número de muestra: sin enlace a WhatsApp para no dirigir a nadie a un número real. -->
+          <li>WhatsApp: +52 55 1234 5678 (número de muestra)</li>
+          <li>Goldsmith 40, Polanco, C.P. 11550, CDMX</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legal__notices">
+      <h3 class="legal__heading">Avisos legales</h3>
+      <ol class="notices">
+        {
+          notices.map((notice) => (
+            <li class="notice" data-notice>
+              <strong class="notice__title">{notice.title}</strong>
+              <p class="notice__text">{notice.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <p class="legal__copy">© 2026 WealthCoach by Epicurus.</p>
+  </div>
+</footer>
+
+<style>
+  /* Zona legal clara, sobre gris de superficie: se distingue del cierre de contraste que la precede. */
+  .legal {
+    padding-block: var(--wc-section-gap-s) var(--wc-section-gap);
+    background: var(--wc-surface);
+    color: var(--wc-text);
+  }
+
+  .legal__inner {
+    display: grid;
+    row-gap: var(--wc-block-gap);
+  }
+
+  .legal__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-8) var(--wc-space-6);
+  }
+
+  .legal__brand {
+    justify-self: start;
+    border-radius: var(--wc-radius-control);
+  }
+
+  .legal__brand img {
+    width: 240px;
+    height: auto;
+  }
+
+  .legal__block {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-4);
+    min-width: 0;
+  }
+
+  .legal__heading {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .legal__list {
+    display: grid;
+    row-gap: var(--wc-space-3);
+    margin: 0;
+    padding: 0;
+    font-size: var(--wc-text-base);
+    line-height: 1.45;
+    list-style: none;
+  }
+
+  .legal__link {
+    color: var(--wc-contrast);
+    text-decoration-color: var(--wc-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .legal__link:hover {
+    color: var(--wc-primary);
+    text-decoration-color: currentColor;
+  }
+
+  .legal__link[href^='tel:'] {
+    white-space: nowrap;
+  }
+
+  /* Avisos: en tamaño de lectura y a contraste pleno, en una retícula de columnas sobre líneas finas. */
+  .legal__notices {
+    display: grid;
+    row-gap: var(--wc-space-5);
+    padding-block-start: var(--wc-block-gap);
+    border-block-start: 1px solid var(--wc-line-strong);
+  }
+
+  .notices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wc-space-6) var(--wc-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notice {
+    display: grid;
+    align-content: start;
+    row-gap: var(--wc-space-2);
+    min-width: 0;
+    padding-block-start: var(--wc-space-4);
+    border-block-start: 1px solid var(--wc-line);
+  }
+
+  .notice__title {
+    color: var(--wc-contrast);
+    font-size: var(--wc-text-sm);
+    font-weight: 600;
+  }
+
+  .notice__text {
+    max-width: 60ch;
+    font-size: var(--wc-text-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .legal__copy {
+    padding-block-start: var(--wc-space-6);
+    border-block-start: 1px solid var(--wc-line);
+    color: var(--wc-text-muted);
+    font-size: var(--wc-text-sm);
+  }
+
+  @media (min-width: 640px) {
+    .notices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .legal__top {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .legal__brand {
+      grid-column: 1 / span 4;
+    }
+
+    .legal__block--docs {
+      grid-column: 5 / span 4;
+    }
+
+    .legal__block--ueac {
+      grid-column: 9 / -1;
+    }
+
+    .notices {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -22,7 +22,8 @@ test.describe('Hero', () => {
 
     await expect(page.getByRole('link', { name: 'Quiero mi lugar' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver cómo funciona' })).toBeVisible();
-    await expect(page.getByText('El prerregistro no implica la apertura de una cuenta')).toBeVisible();
+    // El mismo aviso se repite en el cierre y en el footer: aquí se comprueba el del Hero.
+    await expect(page.locator('[data-hero]').getByText('El prerregistro no implica la apertura de una cuenta')).toBeVisible();
     await expect(page.locator('[data-hero]').getByText('Ilustrativo: datos ficticios')).toBeAttached();
   });
 
