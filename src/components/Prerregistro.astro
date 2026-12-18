@@ -1,0 +1,424 @@
+---
+import BrandHorizon from './BrandHorizon.astro';
+
+// Campos del prerregistro: solo datos de contacto. Nada de documentos ni datos financieros.
+// Los controles no llevan `name`: sin JS, un envío accidental no manda ningún dato (ni en la URL).
+const fields = [
+  { id: 'pr-nombre', label: 'Nombre', type: 'text', autocomplete: 'name', error: 'Escribe tu nombre.' },
+  { id: 'pr-correo', label: 'Correo', type: 'email', autocomplete: 'email', error: 'Escribe un correo válido.' },
+  {
+    id: 'pr-telefono',
+    label: 'Teléfono',
+    type: 'tel',
+    autocomplete: 'tel',
+    error: 'Escribe un teléfono de al menos 10 dígitos.',
+  },
+] as const;
+---
+
+<section id="prerregistro" class="cierre" aria-labelledby="cierre-title" data-cierre>
+  <div class="cierre__horizon">
+    <BrandHorizon id="cierre" />
+  </div>
+
+  <div class="wrap cierre__inner">
+    <div class="cierre__head">
+      <h2 id="cierre-title" class="cierre__title">
+        <span class="cierre__line">Pon tu patrimonio en orden.</span>{' '}
+        <span class="cierre__line">Empieza por registrarte.</span>
+      </h2>
+      <p class="cierre__lead">Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta.</p>
+    </div>
+
+    <div class="cierre__panel" data-cierre-panel>
+      <form class="signup" aria-labelledby="cierre-title" data-signup>
+        <div class="signup__fields">
+          {
+            fields.map((field) => (
+              <div class="field">
+                <label class="field__label" for={field.id}>
+                  {field.label}
+                </label>
+                <input
+                  class="field__input"
+                  id={field.id}
+                  type={field.type}
+                  autocomplete={field.autocomplete}
+                  required
+                  aria-describedby={`${field.id}-error`}
+                  data-field
+                />
+                <p class="field__error" id={`${field.id}-error`} hidden>
+                  {field.error}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="consent">
+          <input
+            class="consent__box"
+            id="pr-aviso"
+            type="checkbox"
+            required
+            aria-describedby="pr-aviso-error"
+            data-field
+          />
+          <label class="consent__label" for="pr-aviso">
+            Acepto el <a href="#aviso-privacidad">aviso de privacidad</a>.
+          </label>
+          <p class="field__error consent__error" id="pr-aviso-error" hidden>Acepta el aviso de privacidad para continuar.</p>
+        </div>
+
+        <button class="signup__submit" type="submit">Quiero mi lugar</button>
+      </form>
+
+      <p class="signup__done" role="status" tabindex="-1" data-signup-done hidden>
+        Gracias, te avisaremos en cuanto puedas abrir tu cuenta.
+      </p>
+    </div>
+
+    <p class="cierre__disclaimer">El prerregistro no implica la apertura de una cuenta ni la contratación de servicios.</p>
+  </div>
+</section>
+
+<style>
+  .cierre {
+    overflow: clip;
+    padding-block: var(--wc-section-gap-s) var(--wc-section-gap-l);
+    background: var(--wc-contrast);
+    color: var(--wc-on-contrast);
+  }
+
+  .cierre__horizon {
+    margin-block-end: var(--wc-space-6);
+  }
+
+  .cierre__inner {
+    display: grid;
+    justify-items: center;
+    row-gap: var(--wc-block-gap);
+  }
+
+  /* Encima de la capa del arco (se centra con translate). */
+  .cierre__head {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    row-gap: var(--wc-head-gap);
+    text-align: center;
+  }
+
+  .cierre__title {
+    min-width: 0;
+    color: var(--wc-on-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-section);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .cierre__line {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .cierre__lead {
+    max-width: 40ch;
+    color: var(--wc-on-contrast-muted);
+    font-size: var(--wc-text-lead);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  /* Formulario sobre papel: el mismo lenguaje que los mockups, legible sobre el fondo de contraste. */
+  .cierre__panel {
+    width: min(100%, 640px);
+    padding: var(--wc-space-7) var(--wc-space-5);
+    border-radius: var(--wc-radius-panel);
+    background: var(--wc-paper);
+    color: var(--wc-text);
+  }
+
+  .signup {
+    display: grid;
+    row-gap: var(--wc-space-6);
+  }
+
+  /* `display: grid` ganaría al atributo hidden: al confirmar, el formulario debe desaparecer. */
+  .signup[hidden] {
+    display: none;
+  }
+
+  .signup__fields {
+    display: grid;
+    row-gap: var(--wc-space-5);
+  }
+
+  .field {
+    display: grid;
+    row-gap: var(--wc-space-2);
+    min-width: 0;
+  }
+
+  .field__label {
+    color: var(--wc-contrast);
+    font-size: var(--wc-text-sm);
+    font-weight: 500;
+  }
+
+  .field__input {
+    width: 100%;
+    min-height: var(--wc-space-8);
+    padding: var(--wc-space-3) var(--wc-space-4);
+    /* Borde en texto atenuado: más de 3:1 contra el papel, para que el campo se distinga. */
+    border: 1px solid var(--wc-text-muted);
+    border-radius: var(--wc-radius-control);
+    background: var(--wc-background);
+    color: var(--wc-text);
+    font: inherit;
+    font-size: var(--wc-text-base);
+    transition: border-color var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .field__input:hover {
+    border-color: var(--wc-primary);
+  }
+
+  .field__input:focus-visible {
+    border-color: var(--wc-primary);
+    outline: 2px solid var(--wc-primary);
+    outline-offset: 1px;
+  }
+
+  .field__input:disabled {
+    border-color: var(--wc-line);
+    background: var(--wc-surface);
+    color: var(--wc-text-muted);
+    cursor: not-allowed;
+  }
+
+  .field__input[aria-invalid='true'] {
+    border-color: var(--wc-accent);
+    box-shadow: inset 0 0 0 1px var(--wc-accent);
+  }
+
+  .field__error {
+    color: var(--wc-text);
+    font-size: var(--wc-text-sm);
+    line-height: 1.4;
+  }
+
+  .field__error::before {
+    content: '';
+    display: inline-block;
+    width: var(--wc-space-2);
+    height: var(--wc-space-2);
+    margin-inline-end: var(--wc-space-2);
+    border-radius: 50%;
+    background: var(--wc-accent);
+  }
+
+  .consent {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--wc-space-3);
+    row-gap: var(--wc-space-2);
+    align-items: start;
+  }
+
+  .consent__box {
+    width: var(--wc-space-5);
+    height: var(--wc-space-5);
+    margin: 0;
+    margin-block-start: 1px;
+    accent-color: var(--wc-primary);
+    cursor: pointer;
+  }
+
+  .consent__box[aria-invalid='true'] {
+    outline: 2px solid var(--wc-accent);
+    outline-offset: 2px;
+  }
+
+  .consent__label {
+    font-size: var(--wc-text-base);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .consent__label a {
+    color: var(--wc-primary);
+    white-space: nowrap;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .consent__error {
+    grid-column: 2;
+  }
+
+  /* El botón: el primario de la página, con un leve ascenso al pasar el cursor. */
+  .signup__submit {
+    justify-self: stretch;
+    min-height: 52px;
+    padding-inline: var(--wc-space-6);
+    border: 0;
+    border-radius: var(--wc-radius-control);
+    background: var(--wc-primary);
+    color: var(--wc-background);
+    font: inherit;
+    font-size: var(--wc-text-base);
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      translate var(--wc-duration-fast) var(--wc-ease-out),
+      box-shadow var(--wc-duration-fast) var(--wc-ease-out),
+      background-color var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .signup__submit:hover {
+    background: var(--wc-contrast);
+    box-shadow: 0 var(--wc-space-1) var(--wc-space-3) color-mix(in oklab, var(--wc-contrast) 25%, transparent);
+    translate: 0 -2px;
+  }
+
+  .signup__submit:active {
+    translate: 0 1px;
+    box-shadow: none;
+  }
+
+  .signup__submit:disabled {
+    background: var(--wc-track);
+    color: var(--wc-text-muted);
+    box-shadow: none;
+    translate: none;
+    cursor: not-allowed;
+  }
+
+  .signup__submit:focus-visible {
+    outline: 2px solid var(--wc-primary);
+    outline-offset: 3px;
+  }
+
+  .signup__done {
+    color: var(--wc-contrast);
+    font-family: var(--wc-font-heading);
+    font-size: var(--wc-text-title);
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .signup__done:focus {
+    outline: none;
+  }
+
+  /* Disclaimer: pequeño y atenuado, pero legible sobre el contraste. */
+  .cierre__disclaimer {
+    max-width: 56ch;
+    color: var(--wc-on-contrast-muted);
+    font-size: var(--wc-text-sm);
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signup__submit:hover,
+    .signup__submit:active {
+      translate: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .cierre__panel {
+      padding: var(--wc-space-8);
+    }
+  }
+
+  @media (min-width: 960px) {
+    /* Como en Coach: el titular sube bajo la curva del arco. */
+    .cierre__horizon {
+      margin-block-end: calc(-1 * var(--wc-head-gap));
+    }
+  }
+</style>
+
+<script>
+  import { initMotion } from '../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-cierre]');
+  const form = section?.querySelector<HTMLFormElement>('[data-signup]');
+  const done = section?.querySelector<HTMLElement>('[data-signup-done]');
+  const { gsap, reduced } = initMotion();
+
+  // Validación propia y accesible: el navegador no muestra sus globos; cada campo dice qué falta.
+  if (form && done) {
+    form.noValidate = true;
+    const controls = [...form.querySelectorAll<HTMLInputElement>('[data-field]')];
+
+    const isValid = (input: HTMLInputElement) => {
+      if (input.type === 'checkbox') return input.checked;
+      const value = input.value.trim();
+      if (!value) return false;
+      if (input.type === 'email') return input.validity.valid;
+      if (input.type === 'tel') return value.replace(/\D/g, '').length >= 10;
+      return true;
+    };
+
+    const setError = (input: HTMLInputElement, invalid: boolean) => {
+      const error = document.getElementById(input.getAttribute('aria-describedby') ?? '');
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+      if (error) error.hidden = !invalid;
+    };
+
+    controls.forEach((input) => {
+      const event = input.type === 'checkbox' ? 'change' : 'input';
+      input.addEventListener(event, () => {
+        if (input.hasAttribute('aria-invalid') && isValid(input)) setError(input, false);
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const invalid = controls.filter((input) => !isValid(input));
+      controls.forEach((input) => setError(input, invalid.includes(input)));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      // TODO: endpoint de prerregistro (AWS) pendiente de definir.
+      // Mientras tanto no se hace ninguna petición de red ni se envía ningún dato: solo se confirma en pantalla.
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    });
+  }
+
+  // Una sola idea: el panel del formulario sube al entrar en vista. Una vez.
+  if (section && !reduced) {
+    gsap.fromTo(
+      section.querySelector('[data-cierre-panel]'),
+      { autoAlpha: 0, y: 24 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: section.querySelector('[data-cierre-panel]'), start: 'top 85%', once: true },
+        onComplete: () => {
+          section.dataset.revealed = 'done';
+        },
+      },
+    );
+  } else if (section) {
+    section.dataset.revealed = 'done';
+  }
+</script>
