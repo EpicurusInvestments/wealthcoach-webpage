@@ -1,0 +1,221 @@
+---
+// Imagen responsive y accesible del pipeline (npm run imagenes).
+// <picture> con AVIF + WEBP + JPG de respaldo, srcset por ancho y `sizes` del sitio donde se usa.
+// Ancho y alto explícitos en cada variante y caja con aspect-ratio: cero layout shift.
+// Mientras carga se ve el LQIP desenfocado sobre un color de marca. Todo (LQIP incluido) pasa por el
+// duotono CSS: se re-tiñe cambiando --imagen-sombra y --imagen-luz, sin regenerar la imagen.
+import manifest from '../data/imagenes.json';
+import { ARC_PATH } from '../lib/brand';
+
+type Nombre = keyof typeof manifest;
+
+interface Props {
+  /** Slot: nombre de la fuente en src/assets/imagenes/ (sin extensión). */
+  nombre: Nombre;
+  /** Texto alternativo. Obligatorio: si falta o está vacío, el build falla. */
+  alt: string;
+  /** Atributo sizes: el ancho real que ocupa la imagen en cada breakpoint. */
+  sizes: string;
+  /** Imagen principal de la primera pantalla: carga eager y fetchpriority alto. */
+  prioridad?: boolean;
+  /** recta: sin recorte · panel: esquinas de panel · curva: borde superior con la curva del arco · arco: curva + el arco encima. */
+  forma?: 'recta' | 'panel' | 'curva' | 'arco';
+  /** Pareja de tonos del duotono (tokens de marca). */
+  tono?: 'marfil' | 'verde' | 'bosque';
+}
+
+const { nombre, alt, sizes, prioridad = false, forma = 'panel', tono = 'marfil' } = Astro.props;
+
+if (typeof alt !== 'string' || alt.trim() === '') {
+  throw new Error(`<Imagen nombre="${String(nombre)}">: falta el texto alternativo (prop «alt» obligatoria).`);
+}
+const datos = manifest[nombre];
+if (!datos) {
+  throw new Error(`<Imagen>: no existe el slot «${String(nombre)}». Añade la fuente en src/assets/imagenes/ y corre npm run imagenes.`);
+}
+if (!sizes) {
+  throw new Error(`<Imagen nombre="${String(nombre)}">: falta «sizes».`);
+}
+
+const { width, height, widths, lqip } = datos;
+const url = (w: number, ext: string) => `/img/${nombre}-${w}.${ext}`;
+const srcset = (ext: string) => widths.map((w) => `${url(w, ext)} ${w}w`).join(', ');
+const fallback = url(widths.find((w) => w >= 1080) ?? widths[widths.length - 1], 'jpg');
+const gradientId = `imagen-${nombre}-arco`;
+---
+
+<div
+  class:list={['imagen', `imagen--${forma}`, `imagen--${tono}`]}
+  style={`--imagen-ratio: ${width} / ${height}`}
+  data-imagen={nombre}
+>
+  <div class="imagen__marco">
+    <span class="imagen__lqip" style={`background-image: url(${lqip})`} aria-hidden="true"></span>
+    <picture>
+      <source type="image/avif" srcset={srcset('avif')} sizes={sizes} width={width} height={height} />
+      <source type="image/webp" srcset={srcset('webp')} sizes={sizes} width={width} height={height} />
+      <img
+        class="imagen__img"
+        src={fallback}
+        srcset={srcset('jpg')}
+        sizes={sizes}
+        width={width}
+        height={height}
+        alt={alt}
+        loading={prioridad ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={prioridad ? 'high' : 'auto'}
+      />
+    </picture>
+  </div>
+  {
+    forma === 'arco' && (
+      <svg class="imagen__arco" viewBox="115 84 1316 182" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
+            <stop class="imagen__stop imagen__stop--1" offset="0" />
+            <stop class="imagen__stop imagen__stop--2" offset="0.52" />
+            <stop class="imagen__stop imagen__stop--3" offset="1" />
+          </linearGradient>
+        </defs>
+        <path d={ARC_PATH} fill={`url(#${gradientId})`} />
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .imagen {
+    /* Duotono: la sombra tiñe los negros y la luz los blancos. Se re-tiñe solo con estas dos variables. */
+    --imagen-sombra: var(--wc-contrast);
+    --imagen-luz: var(--wc-background);
+    /* Color de marca de fondo mientras no hay ni LQIP ni imagen. */
+    --imagen-fondo: var(--wc-primary);
+
+    position: relative;
+    display: grid;
+    min-width: 0;
+  }
+
+  .imagen--verde {
+    --imagen-luz: var(--wc-soft-green);
+  }
+
+  /* Para fondos de contraste: luces en verde suave apagado, nunca brillante. */
+  .imagen--bosque {
+    --imagen-luz: color-mix(in oklab, var(--wc-soft-green) 62%, var(--wc-primary));
+  }
+
+  .imagen__marco {
+    position: relative;
+    align-self: stretch;
+    /* Ancho fijo: si el contenedor la estira en alto, aspect-ratio no debe recalcular el ancho. */
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: var(--imagen-ratio);
+    overflow: clip;
+    isolation: isolate;
+    background: var(--imagen-fondo);
+  }
+
+  .imagen__lqip,
+  .imagen__img,
+  .imagen__marco::before,
+  .imagen__marco::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* LQIP: la miniatura en línea, desenfocada y escalada para que el borde del blur no se vea. */
+  .imagen__lqip {
+    z-index: 0;
+    background-position: center;
+    background-size: cover;
+    filter: grayscale(1) blur(var(--wc-space-4));
+    transform: scale(1.12);
+  }
+
+  .imagen__img {
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+    transition: opacity 600ms var(--wc-ease-out);
+  }
+
+  /* Solo con JS: la imagen perezosa aparece sobre el LQIP al terminar de cargar. */
+  .imagen__marco[data-cargando] .imagen__img {
+    opacity: 0;
+  }
+
+  /* Duotono por capas: multiplicar por la luz y luego «screen» con la sombra (mapa de dos tonos). */
+  .imagen__marco::before {
+    content: '';
+    z-index: 2;
+    background: var(--imagen-luz);
+    mix-blend-mode: multiply;
+  }
+
+  .imagen__marco::after {
+    content: '';
+    z-index: 3;
+    background: var(--imagen-sombra);
+    mix-blend-mode: screen;
+  }
+
+  .imagen--panel .imagen__marco {
+    border-radius: var(--wc-radius-panel);
+  }
+
+  /* Curva: el borde superior sigue la curva interior del arco del logotipo, a todo el ancho. La máscara
+     guarda su proporción (100% auto) y es mucho más alta que la imagen, así que sirve para cualquier relación. */
+  .imagen--curva .imagen__marco,
+  .imagen--arco .imagen__marco {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1316' height='3948' viewBox='115 84 1316 3948'%3E%3Cpath d='M115 266 C568 56 1074 66 1431 266 V4032 H115 Z'/%3E%3C/svg%3E")
+      0 0 / 100% auto no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1316' height='3948' viewBox='115 84 1316 3948'%3E%3Cpath d='M115 266 C568 56 1074 66 1431 266 V4032 H115 Z'/%3E%3C/svg%3E")
+      0 0 / 100% auto no-repeat;
+  }
+
+  /* Arco: el trazo del logotipo corona la imagen, en la misma escala que la curva de la máscara. */
+  .imagen__arco {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1316 / 182;
+  }
+
+  .imagen__stop--1 {
+    stop-color: var(--wc-arc-1);
+  }
+
+  .imagen__stop--2 {
+    stop-color: var(--wc-arc-2);
+  }
+
+  .imagen__stop--3 {
+    stop-color: var(--wc-arc-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .imagen__img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Fundido de carga solo para las perezosas que aún no llegan; sin JS la imagen se ve tal cual.
+  for (const img of document.querySelectorAll<HTMLImageElement>('[data-imagen] img[loading="lazy"]')) {
+    if (img.complete) continue;
+    const marco = img.closest<HTMLElement>('.imagen__marco');
+    if (!marco) continue;
+    marco.dataset.cargando = '';
+    const listo = () => delete marco.dataset.cargando;
+    img.addEventListener('load', listo, { once: true });
+    img.addEventListener('error', listo, { once: true });
+  }
+</script>
