@@ -20,7 +20,8 @@ interface Props {
   prioridad?: boolean;
   /** recta: sin recorte · panel: esquinas de panel · curva: borde superior con la curva del arco · arco: curva + el arco encima. */
   forma?: 'recta' | 'panel' | 'curva' | 'arco';
-  /** Pareja de tonos del duotono (tokens de marca). */
+  /** Pareja de tonos del duotono (tokens de marca). marfil: luz marfil · verde: marfil con un toque de
+   *  verde suave (fotos sobre fondo claro) · bosque: verde apagado (fotos sobre el verde de contraste). */
   tono?: 'marfil' | 'verde' | 'bosque';
 }
 
@@ -97,13 +98,15 @@ const gradientId = `imagen-${nombre}-arco`;
     min-width: 0;
   }
 
+  /* Fotos sobre fondo claro: luces en marfil con un toque de verde suave (el verde puro satura la piel
+     y los muros). Comparte la sombra con bosque, así el set se lee como un sistema. */
   .imagen--verde {
-    --imagen-luz: var(--wc-soft-green);
+    --imagen-luz: color-mix(in oklab, var(--wc-background) 85%, var(--wc-soft-green));
   }
 
   /* Para fondos de contraste: luces en verde suave apagado, nunca brillante. */
   .imagen--bosque {
-    --imagen-luz: color-mix(in oklab, var(--wc-soft-green) 50%, var(--wc-primary));
+    --imagen-luz: color-mix(in oklab, var(--wc-soft-green) 40%, var(--wc-primary));
   }
 
   .imagen__marco {
