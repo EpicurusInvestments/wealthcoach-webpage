@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "imagenes": "node scripts/imagenes.mjs",
-    "imagenes:placeholders": "node scripts/placeholders.mjs",
     "predev": "node scripts/imagenes.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/imagenes.mjs",

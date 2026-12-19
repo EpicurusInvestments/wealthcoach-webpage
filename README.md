@@ -19,7 +19,6 @@ Fase 2: andamiaje, sistema de diseño de marca y la sección Hero. Las demás se
 | `npm run preview` | Sirve `dist/` localmente para revisarlo |
 | `npm run check` | Revisión de tipos de Astro y TypeScript |
 | `npm run imagenes` | Pipeline de imágenes: AVIF/WEBP/JPG en los anchos del srcset + manifiesto (corre solo antes de `dev`, `build` y `check`) |
-| `npm run imagenes:placeholders` | Regenera las cuatro imágenes temporales de los slots (degradados con los colores del arco) |
 | `npm run test:install` | Descarga Chromium para Playwright (una sola vez) |
 | `npm test` | Compila, levanta `preview` en el puerto 4322 y corre las pruebas de Playwright |
 
@@ -59,10 +58,9 @@ src/
   components/Footer.astro
   components/BrandHorizon.astro  Arco de marca aplanado a todo lo ancho (Coach y Cierre)
   components/Imagen.astro  <picture> responsive del pipeline: AVIF/WEBP/JPG, LQIP, duotono y curva del arco
-  assets/imagenes/    Fuentes de las imágenes (una por slot); hoy, placeholders locales
+  assets/imagenes/    Fuentes de las imágenes finales (una por slot, el nombre del archivo es el slot)
   data/imagenes.json  Manifiesto generado por el pipeline (no se versiona)
 scripts/imagenes.mjs      Pipeline con sharp (fuentes → public/img/, no se versiona)
-scripts/placeholders.mjs  Genera los placeholders de los slots
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
   pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios, FAQ y Cierre (el footer va en Base.astro)
 tests/hero.spec.ts    Pruebas de Playwright del Hero
@@ -99,7 +97,7 @@ npm run imagenes -- --force # regenera todo
 - `public/img/<slot>-<ancho>.avif`, `.webp` y `.jpg` en los anchos 480, 768, 1080, 1440, 1920 y 2400 (los mayores que la fuente se omiten y se añade el ancho de la fuente).
 - `src/data/imagenes.json`: ancho, alto, anchos generados y el LQIP (miniatura WEBP de 24 px en base64).
 
-La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, así que `npm run build` (y el deploy) siempre la regeneran. Para cambiar una imagen basta con reemplazar el archivo en `src/assets/imagenes/` con el mismo nombre; conviene una fuente de al menos 2400 px de ancho en la relación del slot.
+La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, así que `npm run build` (y el deploy) siempre la regeneran. Para cambiar una imagen basta con reemplazar el archivo en `src/assets/imagenes/` con el mismo nombre (la extensión puede cambiar); conviene una fuente de al menos 2400 px de ancho en la relación del slot. El pipeline falla si un slot tiene dos fuentes (por ejemplo `hero.png` y `hero.jpg`) y borra de `public/img/` las variantes que ya no corresponden a ninguna fuente.
 
 ### Slots
 

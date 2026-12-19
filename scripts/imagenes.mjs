@@ -9,7 +9,7 @@
 //   src/data/imagenes.json  → { slot: { width, height, widths, lqip } }
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -41,6 +41,12 @@ await mkdir(fileURLToPath(new URL('../src/data/', import.meta.url)), { recursive
 const sources = (await readdir(SRC)).filter((file) => SOURCE_EXT.has(extname(file).toLowerCase())).sort();
 if (!sources.length) throw new Error(`No hay fuentes en ${SRC}`);
 
+// Una fuente por slot: hero.png y hero.jpg a la vez sería ambiguo.
+const slots = sources.map((file) => basename(file, extname(file)));
+const repetido = slots.find((slot, i) => slots.indexOf(slot) !== i);
+if (repetido) throw new Error(`El slot «${repetido}» tiene más de una fuente en ${SRC}: deja solo una.`);
+const vigentes = new Set();
+
 for (const file of sources) {
   const slot = basename(file, extname(file));
   if (!/^[a-z0-9-]+$/.test(slot)) throw new Error(`Nombre de fuente inválido «${file}»: usa minúsculas, números y guiones.`);
@@ -50,6 +56,7 @@ for (const file of sources) {
   const { width, height } = await sharp(input).metadata();
   const widths = WIDTHS.filter((w) => w < width).concat(width).filter((w, i, all) => all.indexOf(w) === i);
   const outputs = widths.flatMap((w) => Object.keys(FORMATS).map((ext) => `${OUT}${slot}-${w}.${ext}`));
+  for (const path of outputs) vigentes.add(basename(path));
 
   if (!force && previous[slot]?.hash === hash && outputs.every((path) => existsSync(path))) {
     manifest[slot] = previous[slot];
@@ -71,6 +78,11 @@ for (const file of sources) {
   manifest[slot] = { hash, width, height, widths, lqip: `data:image/webp;base64,${lqip.toString('base64')}` };
   console.log(`imagenes · ${slot}: ${widths.length} anchos × ${Object.keys(FORMATS).length} formatos en ${Date.now() - started} ms`);
 }
+
+// Limpieza: borra variantes que ya no corresponden a ninguna fuente (otro ancho, slot retirado).
+const sobrantes = (await readdir(OUT)).filter((file) => !vigentes.has(file));
+await Promise.all(sobrantes.map((file) => rm(`${OUT}${file}`)));
+if (sobrantes.length) console.log(`imagenes · ${sobrantes.length} archivos sobrantes borrados de public/img/`);
 
 await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`imagenes · manifiesto → src/data/imagenes.json (${Object.keys(manifest).length} slots)`);
