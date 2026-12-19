@@ -161,6 +161,14 @@ const fields = [
     width: min(100%, 1040px);
   }
 
+  /* Móvil: a 16:9 la banda es tan baja que entre la curva y el formulario solo asoma la cima de la
+     escultura; en 4:3 la foto se recorta por los lados (cover) y la composición se ve completa. */
+  @media (max-width: 639.98px) {
+    .cierre__foto :global(.imagen__marco) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
   /* Formulario sobre papel: el mismo lenguaje que los mockups, legible sobre el fondo de contraste. */
   .cierre__panel {
     position: relative;
