@@ -1,13 +1,37 @@
 import { test, expect, type Page } from '@playwright/test';
 import { SHOTS, waitForImages, expectNoHorizontalOverflow } from './helpers';
 
-// Los cuatro slots del pipeline y la sección donde vive cada uno. Ningún otro componente lleva imágenes.
+// Los cuatro slots del pipeline, la sección donde vive cada uno y su texto alternativo final.
+// Ningún otro componente lleva imágenes.
 const SLOTS = [
-  { nombre: 'hero', seccion: '[data-hero]', ratio: 3 / 2 },
-  { nombre: 'metas', seccion: '#diferenciadores', ratio: 4 / 3 },
-  { nombre: 'acompanamiento', seccion: '#confianza', ratio: 4 / 3 },
-  { nombre: 'orden', seccion: '#prerregistro', ratio: 16 / 9 },
+  {
+    nombre: 'hero',
+    seccion: '[data-hero]',
+    ratio: 3 / 2,
+    alt: 'Persona de pie frente a un ventanal revisando con calma sus finanzas en el teléfono, con la ciudad al fondo al atardecer.',
+  },
+  {
+    nombre: 'metas',
+    seccion: '#diferenciadores',
+    ratio: 4 / 3,
+    alt: 'Familia planeando junta en una mesa, con un cuaderno y documentos.',
+  },
+  {
+    nombre: 'acompanamiento',
+    seccion: '#confianza',
+    ratio: 4 / 3,
+    alt: 'Asesora y cliente conversando con calma en una oficina.',
+  },
+  {
+    nombre: 'orden',
+    seccion: '#prerregistro',
+    ratio: 16 / 9,
+    alt: 'Composición abstracta de formas curvas que evoca orden y calma.',
+  },
 ] as const;
+
+// Las fotos finales no tienen la proporción exacta del slot (p. ej. 2528×1696 ≈ 3:2): tolerancia del 2%.
+const RATIO_TOLERANCE = 0.02;
 
 const slot = (page: Page, nombre: string) => page.locator(`[data-imagen="${nombre}"]`);
 
@@ -41,10 +65,11 @@ test.describe('Pipeline de imágenes', () => {
       expect(img.width, `${img.src} sin width`).toBeGreaterThan(0);
       expect(img.height, `${img.src} sin height`).toBeGreaterThan(0);
     }
-    // Las del pipeline llevan texto alternativo real, no vacío.
-    for (const { nombre } of SLOTS) {
-      const alt = await slot(page, nombre).locator('img').getAttribute('alt');
-      expect(alt?.trim().length, `alt de «${nombre}»`).toBeGreaterThan(10);
+    // Las del pipeline llevan su texto alternativo final, descriptivo y sin rastro de los placeholders.
+    for (const { nombre, alt } of SLOTS) {
+      const actual = await slot(page, nombre).locator('img').getAttribute('alt');
+      expect(actual, `alt de «${nombre}»`).toBe(alt);
+      expect(actual, `alt de «${nombre}»`).not.toMatch(/temporal|muestra|placeholder/i);
     }
   });
 
@@ -55,7 +80,7 @@ test.describe('Pipeline de imágenes', () => {
       const img = picture.locator('img');
       const width = Number(await img.getAttribute('width'));
       const height = Number(await img.getAttribute('height'));
-      expect(width / height).toBeCloseTo(ratio, 2);
+      expect(Math.abs(width / height / ratio - 1), `${nombre}: relación del slot`).toBeLessThan(RATIO_TOLERANCE);
       expect(await img.getAttribute('src')).toMatch(new RegExp(`^/img/${nombre}-\\d+\\.jpg$`));
 
       const variants = [
@@ -122,7 +147,7 @@ test.describe('Pipeline de imágenes', () => {
   });
 
   test('sin layout shift: la caja de cada imagen no cambia al llegar el archivo', async ({ page }) => {
-    // Retiene los archivos de imagen hasta medir la página con solo los placeholders.
+    // Retiene los archivos de imagen hasta medir la página con solo el LQIP en cada caja.
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
     await page.route('**/img/**', async (route) => {
@@ -198,8 +223,10 @@ test.describe('Pipeline de imágenes', () => {
       };
       const out = {
         contrast: resolve('var(--wc-contrast)'),
-        soft: resolve('var(--wc-soft-green)'),
         background: resolve('var(--wc-background)'),
+        // Tonos de la familia: «verde» (marfil con un toque de verde suave) y «bosque» (verde apagado).
+        verde: resolve('color-mix(in oklab, var(--wc-background) 85%, var(--wc-soft-green))'),
+        bosque: resolve('color-mix(in oklab, var(--wc-soft-green) 40%, var(--wc-primary))'),
       };
       probe.remove();
       return out;
@@ -221,11 +248,16 @@ test.describe('Pipeline de imágenes', () => {
           };
         });
 
-    const hero = await layers('hero');
-    expect(hero).toMatchObject({ luzBlend: 'multiply', sombraBlend: 'screen', isolation: 'isolate' });
-    expect(hero.sombra).toBe(tokens.contrast);
-    expect(hero.luz).toBe(tokens.soft);
-    expect(hero.filter).toContain('grayscale(1)');
+    // Un sistema: todas comparten sombra y capas; las fotos sobre fondo claro comparten luz y la del
+    // cierre (sobre el verde de contraste) va en bosque.
+    const luz = { hero: tokens.verde, metas: tokens.verde, acompanamiento: tokens.verde, orden: tokens.bosque };
+    for (const { nombre } of SLOTS) {
+      const capas = await layers(nombre);
+      expect(capas, nombre).toMatchObject({ luzBlend: 'multiply', sombraBlend: 'screen', isolation: 'isolate' });
+      expect(capas.sombra, `${nombre}: sombra`).toBe(tokens.contrast);
+      expect(capas.luz, `${nombre}: luz`).toBe(luz[nombre]);
+      expect(capas.filter, nombre).toContain('grayscale(1)');
+    }
 
     // Re-teñir: solo cambian las variables; la imagen es la misma.
     const src = await slot(page, 'hero').locator('img').getAttribute('src');
@@ -259,6 +291,24 @@ test.describe('Pipeline de imágenes', () => {
       expect(box!.width, `${nombre} no va a sangre`).toBeLessThan(viewport);
     }
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('Hero: la persona de la foto queda a la vista; el panel la traslapa sin taparla', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const foto = (await slot(page, 'hero').boundingBox())!;
+    const panel = (await page.locator('.panel').boundingBox())!;
+    // En la foto la persona ocupa el tercio izquierdo y el muro liso la derecha.
+    if (page.viewportSize()!.width >= 960) {
+      // Escritorio: el panel se alinea a la derecha del visual, sobre el muro, y deja libre el 35% izquierdo.
+      expect(Math.round(panel.x + panel.width)).toBe(Math.round(foto.x + foto.width));
+      expect(panel.x - foto.x).toBeGreaterThanOrEqual(foto.width * 0.35);
+      expect(panel.y).toBeLessThan(foto.y + foto.height);
+    } else {
+      // Móvil: el panel solo traslapa la franja inferior (escritorio y alfombra).
+      expect(panel.y).toBeGreaterThanOrEqual(foto.y + foto.height * 0.75);
+      expect(panel.y).toBeLessThan(foto.y + foto.height);
+    }
   });
 
   test('movimiento reducido: sin fundido de carga', async ({ page }) => {
