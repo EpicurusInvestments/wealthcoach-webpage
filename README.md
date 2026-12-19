@@ -103,12 +103,12 @@ La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, 
 
 | Slot | Componente | Relación | Carga | Forma |
 | --- | --- | --- | --- | --- |
-| `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco, traslapada por el panel Patrimonio |
+| `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco; en escritorio el panel Patrimonio la traslapa a la derecha, sobre el muro liso, y deja a la vista a la persona y el ventanal |
 | `metas` | Diferenciadores | 4:3 | lazy | junto a «Frente a otras opciones», a su altura |
 | `acompanamiento` | Confianza | 4:3 | lazy | junto al bloque de equipo, a su altura |
 | `orden` | Cierre | 16:9 | lazy | banda con la curva del arco, traslapada por el formulario |
 
-Las relaciones son de inicio; se fijan en el shot list. Las imágenes actuales son placeholders locales (`npm run imagenes:placeholders`), con la etiqueta «Imagen temporal» y un alt provisional.
+Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2528×1696). En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados; en móvil, la banda del Cierre se recorta a 4:3 para que la composición no quede bajo el formulario. Los textos alternativos viven en cada componente y las pruebas los verifican literalmente.
 
 ### Componente `<Imagen>`
 
@@ -131,7 +131,7 @@ Todas las imágenes (y su LQIP) pasan por un duotono CSS: la imagen en escala de
 .mi-seccion [data-imagen] { --imagen-sombra: var(--wc-contrast); --imagen-luz: var(--wc-background); }
 ```
 
-Tonos del componente (`tono`): `marfil` (contraste → marfil), `verde` (contraste → verde suave) y `bosque` (contraste → verde suave apagado, para fondos de contraste). Hoy Hero, Diferenciadores y Confianza usan `verde` y el Cierre `bosque`.
+Tonos del componente (`tono`), todos con la misma sombra (`--wc-contrast`): `marfil` (luz marfil), `verde` (luz marfil con 15% de verde suave, para fotos sobre fondo claro; el verde suave puro satura piel y muros) y `bosque` (luz 40% verde suave sobre verde primario, para fotos sobre el verde de contraste). Hoy Hero, Diferenciadores y Confianza usan `verde` y el Cierre `bosque`, así el set se lee como un sistema.
 
 ## Ritmo vertical
 
@@ -155,7 +155,7 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 
 - El CTA es de prerregistro, nunca "crear cuenta".
 - Sin "gratis", "seguro", "garantizado", "sin riesgo" ni promesas de rendimiento. Hay una prueba que lo verifica.
-- Sin logos de terceros ni fotos de stock: las imágenes de los slots son placeholders generados en local hasta tener el shot list. El equipo de Confianza sigue sin fotos. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
+- Sin logos de terceros: las imágenes de los slots son las fotos finales del shot list, siempre en el duotono de marca. El equipo de Confianza sigue sin fotos. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
 - El mockup de Portafolio muestra solo valor y peso de cada posición: sin P&L ni rendimientos. Hay una prueba que lo verifica.
 - Cómo funciona no promete plazos de apertura.
 - El mockup del Coach lleva solo una pregunta y una respuesta, sin recomendaciones, compra/venta ni rendimientos, con la etiqueta "Ilustrativo: datos ficticios" y la leyenda obligatoria visible debajo, en tamaño de lectura. Hay pruebas que lo verifican.
