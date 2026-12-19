@@ -18,6 +18,18 @@ const fields = [
 ---
 
 <section id="prerregistro" class="cierre" aria-labelledby="cierre-title" data-cierre>
+  <!-- Slot «orden»: fondo decorativo a sangre de toda la sección, bajo un velo de contraste. Con cover se
+       escala al alto de la sección: unas 1.5 veces el ancho de la ventana en escritorio y 4.5 en móvil. -->
+  <div class="cierre__fondo">
+    <Imagen
+      nombre="orden"
+      decorativa
+      sizes="(min-width: 960px) 150vw, 450vw"
+      forma="fondo"
+      tono="bosque"
+    />
+  </div>
+
   <div class="cierre__horizon">
     <BrandHorizon id="cierre" />
   </div>
@@ -30,18 +42,6 @@ const fields = [
       </h2>
       <p class="cierre__lead">Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta.</p>
     </div>
-
-    <!-- Slot «orden» (banda 16:9): su borde superior repite la curva del arco; el formulario la traslapa. -->
-    <div class="cierre__escena">
-      <div class="cierre__foto">
-        <Imagen
-          nombre="orden"
-          alt="Imagen temporal de muestra: hileras de bloques alineados, en los verdes de la marca."
-          sizes="(min-width: 1240px) 1040px, (min-width: 640px) calc(100vw - 96px), calc(100vw - 32px)"
-          forma="curva"
-          tono="bosque"
-        />
-      </div>
 
     <div class="cierre__panel" data-cierre-panel>
       <form class="signup" aria-labelledby="cierre-title" data-signup>
@@ -91,7 +91,6 @@ const fields = [
         Gracias, te avisaremos en cuanto puedas abrir tu cuenta.
       </p>
     </div>
-    </div>
 
     <p class="cierre__disclaimer">El prerregistro no implica la apertura de una cuenta ni la contratación de servicios.</p>
   </div>
@@ -99,10 +98,65 @@ const fields = [
 
 <style>
   .cierre {
+    position: relative;
+    isolation: isolate;
     overflow: clip;
     padding-block: var(--wc-section-gap-s) var(--wc-section-gap-l);
     background: var(--wc-contrast);
     color: var(--wc-on-contrast);
+  }
+
+  /* Fondo a sangre: cubre la sección de borde a borde, detrás del contenido; la sección fija su tamaño. */
+  .cierre__fondo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* La escultura queda alrededor del formulario: el foco baja a la base, donde están los arcos. */
+  .cierre__fondo :global(.imagen) {
+    --imagen-foco: 50% 62%;
+  }
+
+  /* Velo de contraste en dos capas. Vertical: denso en la franja del titular y el subtítulo, más claro en
+     medio para que la escultura asome a los lados del formulario, y denso de nuevo bajo él, en el
+     disclaimer. Radial: una sombra suave detrás del formulario que lo despega de la foto. */
+  .cierre__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 40% 34% at 50% 58%,
+        color-mix(in oklab, var(--wc-contrast) 60%, transparent),
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--wc-contrast) 94%, transparent) 0%,
+        color-mix(in oklab, var(--wc-contrast) 88%, transparent) 30%,
+        color-mix(in oklab, var(--wc-contrast) 30%, transparent) 44%,
+        color-mix(in oklab, var(--wc-contrast) 30%, transparent) 74%,
+        color-mix(in oklab, var(--wc-contrast) 90%, transparent) 85%,
+        color-mix(in oklab, var(--wc-contrast) 94%, transparent) 100%
+      );
+  }
+
+  /* Móvil: el formulario ocupa casi todo el ancho y ya tapa el centro; sin la sombra radial, la escultura
+     asoma en las orillas y entre el subtítulo y el formulario. */
+  @media (max-width: 639.98px) {
+    .cierre__fondo::after {
+      background:
+        linear-gradient(
+          to bottom,
+          color-mix(in oklab, var(--wc-contrast) 94%, transparent) 0%,
+          color-mix(in oklab, var(--wc-contrast) 88%, transparent) 31%,
+          color-mix(in oklab, var(--wc-contrast) 30%, transparent) 42%,
+          color-mix(in oklab, var(--wc-contrast) 30%, transparent) 78%,
+          color-mix(in oklab, var(--wc-contrast) 90%, transparent) 86%,
+          color-mix(in oklab, var(--wc-contrast) 94%, transparent) 100%
+        );
+    }
   }
 
   .cierre__horizon {
@@ -149,24 +203,11 @@ const fields = [
     text-wrap: balance;
   }
 
-  /* Escena: la banda de imagen y, encima, el panel del formulario que la traslapa. */
-  .cierre__escena {
-    display: grid;
-    justify-items: center;
-    width: 100%;
-  }
-
-  .cierre__foto {
-    display: grid;
-    width: min(100%, 1040px);
-  }
-
-  /* Formulario sobre papel: el mismo lenguaje que los mockups, legible sobre el fondo de contraste. */
+  /* Formulario sobre papel, protagonista: flota centrado sobre la foto. */
   .cierre__panel {
     position: relative;
     z-index: 1;
-    width: min(100% - 2 * var(--wc-space-3), 640px);
-    margin-block-start: calc(-1 * var(--wc-space-8));
+    width: min(100%, 640px);
     padding: var(--wc-space-7) var(--wc-space-5);
     border-radius: var(--wc-radius-panel);
     background: var(--wc-paper);
@@ -367,7 +408,6 @@ const fields = [
   @media (min-width: 640px) {
     .cierre__panel {
       padding: var(--wc-space-8);
-      margin-block-start: calc(-1 * var(--wc-space-10));
     }
   }
 
@@ -375,11 +415,6 @@ const fields = [
     /* Como en Coach: el titular sube bajo la curva del arco. */
     .cierre__horizon {
       margin-block-end: calc(-1 * var(--wc-head-gap));
-    }
-
-    /* La banda asoma por arriba y a los lados del formulario. */
-    .cierre__panel {
-      margin-block-start: calc(-2 * var(--wc-space-10));
     }
   }
 </style>

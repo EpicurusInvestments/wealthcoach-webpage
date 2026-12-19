@@ -19,7 +19,6 @@ Fase 2: andamiaje, sistema de diseño de marca y la sección Hero. Las demás se
 | `npm run preview` | Sirve `dist/` localmente para revisarlo |
 | `npm run check` | Revisión de tipos de Astro y TypeScript |
 | `npm run imagenes` | Pipeline de imágenes: AVIF/WEBP/JPG en los anchos del srcset + manifiesto (corre solo antes de `dev`, `build` y `check`) |
-| `npm run imagenes:placeholders` | Regenera las cuatro imágenes temporales de los slots (degradados con los colores del arco) |
 | `npm run test:install` | Descarga Chromium para Playwright (una sola vez) |
 | `npm test` | Compila, levanta `preview` en el puerto 4322 y corre las pruebas de Playwright |
 
@@ -59,10 +58,9 @@ src/
   components/Footer.astro
   components/BrandHorizon.astro  Arco de marca aplanado a todo lo ancho (Coach y Cierre)
   components/Imagen.astro  <picture> responsive del pipeline: AVIF/WEBP/JPG, LQIP, duotono y curva del arco
-  assets/imagenes/    Fuentes de las imágenes (una por slot); hoy, placeholders locales
+  assets/imagenes/    Fuentes de las imágenes finales (una por slot, el nombre del archivo es el slot)
   data/imagenes.json  Manifiesto generado por el pipeline (no se versiona)
 scripts/imagenes.mjs      Pipeline con sharp (fuentes → public/img/, no se versiona)
-scripts/placeholders.mjs  Genera los placeholders de los slots
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
   pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios, FAQ y Cierre (el footer va en Base.astro)
 tests/hero.spec.ts    Pruebas de Playwright del Hero
@@ -99,18 +97,18 @@ npm run imagenes -- --force # regenera todo
 - `public/img/<slot>-<ancho>.avif`, `.webp` y `.jpg` en los anchos 480, 768, 1080, 1440, 1920 y 2400 (los mayores que la fuente se omiten y se añade el ancho de la fuente).
 - `src/data/imagenes.json`: ancho, alto, anchos generados y el LQIP (miniatura WEBP de 24 px en base64).
 
-La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, así que `npm run build` (y el deploy) siempre la regeneran. Para cambiar una imagen basta con reemplazar el archivo en `src/assets/imagenes/` con el mismo nombre; conviene una fuente de al menos 2400 px de ancho en la relación del slot.
+La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, así que `npm run build` (y el deploy) siempre la regeneran. Para cambiar una imagen basta con reemplazar el archivo en `src/assets/imagenes/` con el mismo nombre (la extensión puede cambiar); conviene una fuente de al menos 2400 px de ancho en la relación del slot. El pipeline falla si un slot tiene dos fuentes (por ejemplo `hero.png` y `hero.jpg`) y borra de `public/img/` las variantes que ya no corresponden a ninguna fuente.
 
 ### Slots
 
 | Slot | Componente | Relación | Carga | Forma |
 | --- | --- | --- | --- | --- |
-| `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco, traslapada por el panel Patrimonio |
+| `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco; en escritorio el panel Patrimonio la traslapa a la derecha, sobre el muro liso, y deja a la vista a la persona y el ventanal |
 | `metas` | Diferenciadores | 4:3 | lazy | junto a «Frente a otras opciones», a su altura |
 | `acompanamiento` | Confianza | 4:3 | lazy | junto al bloque de equipo, a su altura |
-| `orden` | Cierre | 16:9 | lazy | banda con la curva del arco, traslapada por el formulario |
+| `orden` | Cierre | 16:9 | lazy | fondo decorativo a sangre de toda la sección (`forma="fondo"`), bajo el arco de marca y un velo de contraste; el formulario flota encima |
 
-Las relaciones son de inicio; se fijan en el shot list. Las imágenes actuales son placeholders locales (`npm run imagenes:placeholders`), con la etiqueta «Imagen temporal» y un alt provisional.
+Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2528×1696). En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados. En el Cierre la foto cubre la sección (`object-fit: cover`, con el foco en la base de la escultura para que asome a los lados del formulario) bajo un velo de `--wc-contrast`: denso en la franja del titular y en el disclaimer, más claro en medio, con una sombra radial detrás del formulario en tablet y escritorio. Una prueba mide el píxel más desfavorable detrás del titular, el subtítulo y el disclaimer y exige contraste AA (4.5:1). Los textos alternativos viven en cada componente y las pruebas los verifican literalmente; `orden` es decorativa (alt vacío y `aria-hidden`).
 
 ### Componente `<Imagen>`
 
@@ -118,11 +116,12 @@ Las relaciones son de inicio; se fijan en el shot list. Las imágenes actuales s
 <Imagen nombre="metas" alt="…" sizes="(min-width: 960px) 500px, 100vw" forma="panel" tono="verde" />
 ```
 
-- `alt` es obligatorio: si falta o está vacío, el build falla (también si el slot no existe o falta `sizes`).
+- `alt` es obligatorio: si falta o está vacío, el build falla (también si el slot no existe o falta `sizes`). La excepción es `decorativa`: alt vacío y `aria-hidden="true"` (y el build falla si además lleva alt).
 - `<picture>` con `<source>` AVIF y WEBP y un `<img>` JPG de respaldo; cada variante lleva `srcset`, `sizes`, `width` y `height`. La caja usa `aspect-ratio`, así que no hay layout shift.
 - `loading="lazy"` y `decoding="async"` por defecto; `prioridad` (solo el Hero) pasa a `eager` con `fetchpriority="high"`.
 - Mientras carga se ve el LQIP desenfocado sobre un color de marca. Con JS, la imagen perezosa aparece con un fundido; con `prefers-reduced-motion` no hay transición y sin JS la imagen se muestra tal cual.
-- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo) o `arco` (curva + el trazo del arco encima).
+- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo), `arco` (curva + el trazo del arco encima) o `fondo` (sin proporción propia: llena su contenedor, que fija el tamaño, con `object-fit: cover`).
+- `--imagen-foco` mueve el punto de la foto que se conserva al recortar (`object-position` de la imagen y del LQIP); por defecto, el centro.
 - Si el contenedor la estira (Diferenciadores, Confianza), la imagen toma la altura del bloque vecino con `object-fit: cover` y nunca baja de su relación: no quedan huecos.
 
 ### Duotono
@@ -133,7 +132,7 @@ Todas las imágenes (y su LQIP) pasan por un duotono CSS: la imagen en escala de
 .mi-seccion [data-imagen] { --imagen-sombra: var(--wc-contrast); --imagen-luz: var(--wc-background); }
 ```
 
-Tonos del componente (`tono`): `marfil` (contraste → marfil), `verde` (contraste → verde suave) y `bosque` (contraste → verde suave apagado, para fondos de contraste). Hoy Hero, Diferenciadores y Confianza usan `verde` y el Cierre `bosque`.
+Tonos del componente (`tono`), todos con la misma sombra (`--wc-contrast`): `marfil` (luz marfil), `verde` (luz marfil con 15% de verde suave, para fotos sobre fondo claro; el verde suave puro satura piel y muros) y `bosque` (luz 40% verde suave sobre verde primario, para fotos sobre el verde de contraste). Hoy Hero, Diferenciadores y Confianza usan `verde` y el Cierre `bosque`, así el set se lee como un sistema.
 
 ## Ritmo vertical
 
@@ -157,7 +156,7 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 
 - El CTA es de prerregistro, nunca "crear cuenta".
 - Sin "gratis", "seguro", "garantizado", "sin riesgo" ni promesas de rendimiento. Hay una prueba que lo verifica.
-- Sin logos de terceros ni fotos de stock: las imágenes de los slots son placeholders generados en local hasta tener el shot list. El equipo de Confianza sigue sin fotos. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
+- Sin logos de terceros: las imágenes de los slots son las fotos finales del shot list, siempre en el duotono de marca. El equipo de Confianza sigue sin fotos. El panel del Hero y los mini-mockups de Funciones usan datos ficticios y llevan la etiqueta "Ilustrativo: datos ficticios".
 - El mockup de Portafolio muestra solo valor y peso de cada posición: sin P&L ni rendimientos. Hay una prueba que lo verifica.
 - Cómo funciona no promete plazos de apertura.
 - El mockup del Coach lleva solo una pregunta y una respuesta, sin recomendaciones, compra/venta ni rendimientos, con la etiqueta "Ilustrativo: datos ficticios" y la leyenda obligatoria visible debajo, en tamaño de lectura. Hay pruebas que lo verifican.

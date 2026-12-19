@@ -51,7 +51,7 @@ const goals = [
     <div class="hero__foto">
       <Imagen
         nombre="hero"
-        alt="Imagen temporal de muestra: composición abstracta en los verdes de la marca."
+        alt="Persona de pie frente a un ventanal revisando con calma sus finanzas en el teléfono, con la ciudad al fondo al atardecer."
         sizes="(min-width: 1240px) 680px, (min-width: 960px) calc(58vw - 80px), calc(100vw - 32px)"
         prioridad
         forma="arco"
@@ -502,11 +502,14 @@ const goals = [
       margin-block-start: calc(-1 * var(--wc-space-9));
     }
 
-    /* Collage en una sola pantalla: la imagen (3:2) ocupa el ancho del visual bajo el arco y el panel,
-       en dos tercios del ancho, sube hasta justo bajo la cúpula; la imagen asoma arriba y a su derecha.
+    /* Collage en una sola pantalla: la imagen (3:2) ocupa el ancho del visual bajo el arco y el panel sube
+       hasta justo bajo la cúpula, alineado a la derecha sobre el muro liso de la foto: la persona y el
+       ventanal quedan a la vista a la izquierda, junto al titular. El panel toma el 60% del visual y nunca
+       menos del ancho en que su cifra y su leyenda caben en una línea.
        Los márgenes en % se miden contra el ancho del visual: la imagen mide 66.667% de alto. */
     .panel {
-      width: 80%;
+      justify-self: end;
+      width: max(60%, 24rem);
       margin-block-start: -56.667%;
       margin-inline: 0;
     }
@@ -514,12 +517,6 @@ const goals = [
     .hero__title {
       font-size: clamp(3rem, 1rem + 3.6vw, 5rem);
       text-wrap: balance;
-    }
-  }
-  /* Con ancho de sobra, el panel cede un tercio del visual a la imagen. */
-  @media (min-width: 1280px) {
-    .panel {
-      width: 66%;
     }
   }
 </style>

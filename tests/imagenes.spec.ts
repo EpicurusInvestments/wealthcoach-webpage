@@ -1,13 +1,38 @@
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { SHOTS, waitForImages, expectNoHorizontalOverflow } from './helpers';
 
-// Los cuatro slots del pipeline y la sección donde vive cada uno. Ningún otro componente lleva imágenes.
+// Los cuatro slots del pipeline, la sección donde vive cada uno y su texto alternativo final.
+// «orden» es el fondo decorativo del cierre: alt vacío y aria-hidden. Ningún otro componente lleva imágenes.
 const SLOTS = [
-  { nombre: 'hero', seccion: '[data-hero]', ratio: 3 / 2 },
-  { nombre: 'metas', seccion: '#diferenciadores', ratio: 4 / 3 },
-  { nombre: 'acompanamiento', seccion: '#confianza', ratio: 4 / 3 },
-  { nombre: 'orden', seccion: '#prerregistro', ratio: 16 / 9 },
+  {
+    nombre: 'hero',
+    seccion: '[data-hero]',
+    ratio: 3 / 2,
+    alt: 'Persona de pie frente a un ventanal revisando con calma sus finanzas en el teléfono, con la ciudad al fondo al atardecer.',
+  },
+  {
+    nombre: 'metas',
+    seccion: '#diferenciadores',
+    ratio: 4 / 3,
+    alt: 'Familia planeando junta en una mesa, con un cuaderno y documentos.',
+  },
+  {
+    nombre: 'acompanamiento',
+    seccion: '#confianza',
+    ratio: 4 / 3,
+    alt: 'Una asesora conversa con dos clientes alrededor de una mesa en una oficina.',
+  },
+  {
+    nombre: 'orden',
+    seccion: '#prerregistro',
+    ratio: 16 / 9,
+    alt: '',
+  },
 ] as const;
+
+// Las fotos finales no tienen la proporción exacta del slot (p. ej. 2528×1696 ≈ 3:2): tolerancia del 2%.
+const RATIO_TOLERANCE = 0.02;
 
 const slot = (page: Page, nombre: string) => page.locator(`[data-imagen="${nombre}"]`);
 
@@ -41,10 +66,14 @@ test.describe('Pipeline de imágenes', () => {
       expect(img.width, `${img.src} sin width`).toBeGreaterThan(0);
       expect(img.height, `${img.src} sin height`).toBeGreaterThan(0);
     }
-    // Las del pipeline llevan texto alternativo real, no vacío.
-    for (const { nombre } of SLOTS) {
-      const alt = await slot(page, nombre).locator('img').getAttribute('alt');
-      expect(alt?.trim().length, `alt de «${nombre}»`).toBeGreaterThan(10);
+    // Las del pipeline llevan su texto alternativo final, descriptivo y sin rastro de los placeholders;
+    // la decorativa, alt vacío y oculta a los lectores de pantalla.
+    for (const { nombre, alt } of SLOTS) {
+      const actual = await slot(page, nombre).locator('img').getAttribute('alt');
+      expect(actual, `alt de «${nombre}»`).toBe(alt);
+      expect(actual, `alt de «${nombre}»`).not.toMatch(/temporal|muestra|placeholder/i);
+      if (alt) await expect(slot(page, nombre), nombre).not.toHaveAttribute('aria-hidden');
+      else await expect(slot(page, nombre), nombre).toHaveAttribute('aria-hidden', 'true');
     }
   });
 
@@ -55,7 +84,7 @@ test.describe('Pipeline de imágenes', () => {
       const img = picture.locator('img');
       const width = Number(await img.getAttribute('width'));
       const height = Number(await img.getAttribute('height'));
-      expect(width / height).toBeCloseTo(ratio, 2);
+      expect(Math.abs(width / height / ratio - 1), `${nombre}: relación del slot`).toBeLessThan(RATIO_TOLERANCE);
       expect(await img.getAttribute('src')).toMatch(new RegExp(`^/img/${nombre}-\\d+\\.jpg$`));
 
       const variants = [
@@ -122,7 +151,7 @@ test.describe('Pipeline de imágenes', () => {
   });
 
   test('sin layout shift: la caja de cada imagen no cambia al llegar el archivo', async ({ page }) => {
-    // Retiene los archivos de imagen hasta medir la página con solo los placeholders.
+    // Retiene los archivos de imagen hasta medir la página con solo el LQIP en cada caja.
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));
     await page.route('**/img/**', async (route) => {
@@ -198,8 +227,10 @@ test.describe('Pipeline de imágenes', () => {
       };
       const out = {
         contrast: resolve('var(--wc-contrast)'),
-        soft: resolve('var(--wc-soft-green)'),
         background: resolve('var(--wc-background)'),
+        // Tonos de la familia: «verde» (marfil con un toque de verde suave) y «bosque» (verde apagado).
+        verde: resolve('color-mix(in oklab, var(--wc-background) 85%, var(--wc-soft-green))'),
+        bosque: resolve('color-mix(in oklab, var(--wc-soft-green) 40%, var(--wc-primary))'),
       };
       probe.remove();
       return out;
@@ -221,11 +252,16 @@ test.describe('Pipeline de imágenes', () => {
           };
         });
 
-    const hero = await layers('hero');
-    expect(hero).toMatchObject({ luzBlend: 'multiply', sombraBlend: 'screen', isolation: 'isolate' });
-    expect(hero.sombra).toBe(tokens.contrast);
-    expect(hero.luz).toBe(tokens.soft);
-    expect(hero.filter).toContain('grayscale(1)');
+    // Un sistema: todas comparten sombra y capas; las fotos sobre fondo claro comparten luz y la del
+    // cierre (sobre el verde de contraste) va en bosque.
+    const luz = { hero: tokens.verde, metas: tokens.verde, acompanamiento: tokens.verde, orden: tokens.bosque };
+    for (const { nombre } of SLOTS) {
+      const capas = await layers(nombre);
+      expect(capas, nombre).toMatchObject({ luzBlend: 'multiply', sombraBlend: 'screen', isolation: 'isolate' });
+      expect(capas.sombra, `${nombre}: sombra`).toBe(tokens.contrast);
+      expect(capas.luz, `${nombre}: luz`).toBe(luz[nombre]);
+      expect(capas.filter, nombre).toContain('grayscale(1)');
+    }
 
     // Re-teñir: solo cambian las variables; la imagen es la misma.
     const src = await slot(page, 'hero').locator('img').getAttribute('src');
@@ -243,22 +279,141 @@ test.describe('Pipeline de imágenes', () => {
     expect(order.tinte).toBeGreaterThan(order.lqip);
   });
 
-  test('las imágenes conviven con el arco: curva en Hero y Cierre, nunca a sangre', async ({ page }) => {
+  test('las imágenes conviven con el arco: curva en el Hero; en el Cierre, el arco sobre la foto', async ({ page }) => {
     await page.goto('/');
     await expect(slot(page, 'hero').locator('.imagen__arco')).toHaveCount(1);
-    for (const nombre of ['hero', 'orden']) {
-      const mask = await slot(page, nombre)
-        .locator('.imagen__marco')
-        .evaluate((el) => getComputedStyle(el).maskImage);
-      expect(mask, `${nombre}: máscara con la curva`).toContain('svg');
-    }
-    // Ninguna ocupa todo el ancho de la ventana.
+    const mask = await slot(page, 'hero')
+      .locator('.imagen__marco')
+      .evaluate((el) => getComputedStyle(el).maskImage);
+    expect(mask, 'hero: máscara con la curva').toContain('svg');
+
+    // Solo «orden» va a sangre; las del contenido no ocupan todo el ancho de la ventana.
     const viewport = page.viewportSize()!.width;
-    for (const { nombre } of SLOTS) {
+    for (const { nombre } of SLOTS.filter((s) => s.nombre !== 'orden')) {
       const box = await slot(page, nombre).boundingBox();
       expect(box!.width, `${nombre} no va a sangre`).toBeLessThan(viewport);
     }
+
+    // En el Cierre, el arco de marca se dibuja encima de la foto, en su parte superior.
+    const cierre = page.locator('#prerregistro');
+    await cierre.scrollIntoViewIfNeeded();
+    const encima = await cierre.evaluate((section) => {
+      const arc = section.querySelector('.cierre__horizon svg')!.getBoundingClientRect();
+      const sec = section.getBoundingClientRect();
+      const x = arc.x + arc.width / 2;
+      const y = arc.y + arc.height / 2;
+      const stack = document.elementsFromPoint(x, y);
+      const idx = (el: Element | null) => stack.findIndex((n) => el?.contains(n));
+      return {
+        arriba: arc.y - sec.y < sec.height * 0.2,
+        arcoSobreFoto: idx(section.querySelector('.cierre__horizon')) < idx(section.querySelector('[data-imagen="orden"]')),
+        fotoBajoElArco: idx(section.querySelector('[data-imagen="orden"]')) >= 0,
+      };
+    });
+    expect(encima).toEqual({ arriba: true, arcoSobreFoto: true, fotoBajoElArco: true });
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('Cierre: «orden» cubre toda la sección a sangre, detrás del contenido', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const cierre = page.locator('#prerregistro');
+    await cierre.scrollIntoViewIfNeeded();
+    await waitForImages(cierre);
+
+    // Sin banda centrada: la caja de la foto es la de la sección, de borde a borde y de arriba abajo.
+    const seccion = (await cierre.boundingBox())!;
+    const foto = (await slot(page, 'orden').boundingBox())!;
+    const img = (await slot(page, 'orden').locator('img').boundingBox())!;
+    for (const box of [foto, img]) {
+      expect(Math.round(box.x)).toBe(0);
+      expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
+      expect(Math.round(box.y)).toBe(Math.round(seccion.y));
+      expect(Math.round(box.height)).toBe(Math.round(seccion.height));
+    }
+    const estilo = await slot(page, 'orden')
+      .locator('img')
+      .evaluate((el) => ({ fit: getComputedStyle(el).objectFit, mask: getComputedStyle(el.parentElement!.parentElement!).maskImage }));
+    expect(estilo).toEqual({ fit: 'cover', mask: 'none' });
+
+    // Detrás del contenido: el formulario, el titular y el disclaimer quedan por encima de la foto.
+    for (const sel of ['.cierre__title', '.cierre__panel', '.cierre__disclaimer']) {
+      const arriba = await cierre.locator(sel).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return !!top && el.contains(top);
+      });
+      expect(arriba, `${sel} sobre la foto`).toBe(true);
+    }
+
+    // El formulario flota centrado, con la foto asomando arriba y abajo de él.
+    const panel = (await cierre.locator('.cierre__panel').boundingBox())!;
+    expect(Math.abs(panel.x + panel.width / 2 - seccion.width / 2)).toBeLessThanOrEqual(1);
+    expect(panel.y).toBeGreaterThan(seccion.y);
+    expect(panel.y + panel.height).toBeLessThan(seccion.y + seccion.height);
+  });
+
+  test('Cierre: el velo deja el titular, el subtítulo y el disclaimer en contraste AA sobre la foto', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const cierre = page.locator('#prerregistro');
+    await cierre.scrollIntoViewIfNeeded();
+    await waitForImages(cierre);
+
+    const textos = ['.cierre__title', '.cierre__lead', '.cierre__disclaimer'];
+    // Color del texto (resuelto a RGB) y su caja, antes de ocultarlo para medir solo el fondo.
+    const medidas = await cierre.evaluate((section, selectors) => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      return selectors.map((sel) => {
+        const el = section.querySelector(sel)!;
+        ctx.fillStyle = getComputedStyle(el).color;
+        ctx.fillRect(0, 0, 1, 1);
+        const r = el.getBoundingClientRect();
+        return { sel, color: [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3), box: [r.x, r.y + scrollY, r.width, r.height] };
+      });
+    }, textos);
+    await page.addStyleTag({
+      content: '#prerregistro .cierre__head, #prerregistro .cierre__head *, #prerregistro .cierre__disclaimer { color: transparent !important; } #prerregistro .cierre__horizon { visibility: hidden; }',
+    });
+
+    const luminancia = ([r, g, b]: number[]) => {
+      const canal = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    };
+    const contraste = (a: number[], b: number[]) => {
+      const [hi, lo] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+
+    for (const { sel, color, box } of medidas) {
+      const [x, y, width, height] = box;
+      await page.evaluate((top) => window.scrollTo(0, top - 80), y);
+      const scroll = await page.evaluate(() => scrollY);
+      const png = await page.screenshot({ clip: { x, y: y - scroll, width, height } });
+      const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // El píxel más desfavorable del fondo detrás del texto.
+      let peor = Infinity;
+      for (let i = 0; i < data.length; i += 3) peor = Math.min(peor, contraste(color, [data[i], data[i + 1], data[i + 2]]));
+      expect(peor, `${sel}: contraste mínimo sobre la foto`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('Hero: la persona de la foto queda a la vista; el panel la traslapa sin taparla', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const foto = (await slot(page, 'hero').boundingBox())!;
+    const panel = (await page.locator('.panel').boundingBox())!;
+    // En la foto la persona ocupa el tercio izquierdo y el muro liso la derecha.
+    if (page.viewportSize()!.width >= 960) {
+      // Escritorio: el panel se alinea a la derecha del visual, sobre el muro, y deja libre el 35% izquierdo.
+      expect(Math.round(panel.x + panel.width)).toBe(Math.round(foto.x + foto.width));
+      expect(panel.x - foto.x).toBeGreaterThanOrEqual(foto.width * 0.35);
+      expect(panel.y).toBeLessThan(foto.y + foto.height);
+    } else {
+      // Móvil: el panel solo traslapa la franja inferior (escritorio y alfombra).
+      expect(panel.y).toBeGreaterThanOrEqual(foto.y + foto.height * 0.75);
+      expect(panel.y).toBeLessThan(foto.y + foto.height);
+    }
   });
 
   test('movimiento reducido: sin fundido de carga', async ({ page }) => {
