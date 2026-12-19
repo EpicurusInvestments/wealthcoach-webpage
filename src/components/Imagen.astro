@@ -12,22 +12,28 @@ type Nombre = keyof typeof manifest;
 interface Props {
   /** Slot: nombre de la fuente en src/assets/imagenes/ (sin extensión). */
   nombre: Nombre;
-  /** Texto alternativo. Obligatorio: si falta o está vacío, el build falla. */
-  alt: string;
+  /** Texto alternativo. Obligatorio salvo en las decorativas: si falta o está vacío, el build falla. */
+  alt?: string;
+  /** Imagen de fondo puramente decorativa: alt vacío y aria-hidden (los lectores de pantalla la saltan). */
+  decorativa?: boolean;
   /** Atributo sizes: el ancho real que ocupa la imagen en cada breakpoint. */
   sizes: string;
   /** Imagen principal de la primera pantalla: carga eager y fetchpriority alto. */
   prioridad?: boolean;
-  /** recta: sin recorte · panel: esquinas de panel · curva: borde superior con la curva del arco · arco: curva + el arco encima. */
-  forma?: 'recta' | 'panel' | 'curva' | 'arco';
+  /** recta: sin recorte · panel: esquinas de panel · curva: borde superior con la curva del arco · arco: curva + el arco encima ·
+   *  fondo: llena su contenedor (cover), que es quien fija el tamaño; para imágenes de fondo a sangre. */
+  forma?: 'recta' | 'panel' | 'curva' | 'arco' | 'fondo';
   /** Pareja de tonos del duotono (tokens de marca). marfil: luz marfil · verde: marfil con un toque de
    *  verde suave (fotos sobre fondo claro) · bosque: verde apagado (fotos sobre el verde de contraste). */
   tono?: 'marfil' | 'verde' | 'bosque';
 }
 
-const { nombre, alt, sizes, prioridad = false, forma = 'panel', tono = 'marfil' } = Astro.props;
+const { nombre, alt = '', sizes, prioridad = false, forma = 'panel', tono = 'marfil', decorativa = false } = Astro.props;
 
-if (typeof alt !== 'string' || alt.trim() === '') {
+if (decorativa && alt.trim() !== '') {
+  throw new Error(`<Imagen nombre="${String(nombre)}">: una imagen decorativa no lleva texto alternativo.`);
+}
+if (!decorativa && alt.trim() === '') {
   throw new Error(`<Imagen nombre="${String(nombre)}">: falta el texto alternativo (prop «alt» obligatoria).`);
 }
 const datos = manifest[nombre];
@@ -49,6 +55,7 @@ const gradientId = `imagen-${nombre}-arco`;
   class:list={['imagen', `imagen--${forma}`, `imagen--${tono}`]}
   style={`--imagen-ratio: ${width} / ${height}`}
   data-imagen={nombre}
+  aria-hidden={decorativa ? 'true' : undefined}
 >
   <div class="imagen__marco">
     <span class="imagen__lqip" style={`background-image: url(${lqip})`} aria-hidden="true"></span>
@@ -92,6 +99,8 @@ const gradientId = `imagen-${nombre}-arco`;
     --imagen-luz: var(--wc-background);
     /* Color de marca de fondo mientras no hay ni LQIP ni imagen. */
     --imagen-fondo: var(--wc-primary);
+    /* Punto de la foto que se conserva al recortar (cover); quien la usa puede moverlo. */
+    --imagen-foco: center;
 
     position: relative;
     display: grid;
@@ -132,7 +141,7 @@ const gradientId = `imagen-${nombre}-arco`;
   /* LQIP: la miniatura en línea, desenfocada y escalada para que el borde del blur no se vea. */
   .imagen__lqip {
     z-index: 0;
-    background-position: center;
+    background-position: var(--imagen-foco);
     background-size: cover;
     filter: grayscale(1) blur(var(--wc-space-4));
     transform: scale(1.12);
@@ -143,6 +152,7 @@ const gradientId = `imagen-${nombre}-arco`;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--imagen-foco);
     filter: grayscale(1) contrast(1.05);
     transition: opacity 600ms var(--wc-ease-out);
   }
@@ -165,6 +175,16 @@ const gradientId = `imagen-${nombre}-arco`;
     z-index: 3;
     background: var(--imagen-sombra);
     mix-blend-mode: screen;
+  }
+
+  /* Fondo: sin proporción propia; la caja la fija el contenedor (sin layout shift) y la foto la cubre. */
+  .imagen--fondo,
+  .imagen--fondo .imagen__marco {
+    height: 100%;
+  }
+
+  .imagen--fondo .imagen__marco {
+    aspect-ratio: auto;
   }
 
   .imagen--panel .imagen__marco {
