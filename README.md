@@ -106,9 +106,9 @@ La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, 
 | `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco; en escritorio el panel Patrimonio la traslapa a la derecha, sobre el muro liso, y deja a la vista a la persona y el ventanal |
 | `metas` | Diferenciadores | 4:3 | lazy | junto a «Frente a otras opciones», a su altura |
 | `acompanamiento` | Confianza | 4:3 | lazy | junto al bloque de equipo, a su altura |
-| `orden` | Cierre | 16:9 | lazy | banda con la curva del arco, traslapada por el formulario |
+| `orden` | Cierre | 16:9 | lazy | fondo decorativo a sangre de toda la sección (`forma="fondo"`), bajo el arco de marca y un velo de contraste; el formulario flota encima |
 
-Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2528×1696). En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados; en móvil, la banda del Cierre se recorta a 4:3 para que la composición no quede bajo el formulario. Los textos alternativos viven en cada componente y las pruebas los verifican literalmente.
+Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2528×1696). En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados. En el Cierre la foto cubre la sección (`object-fit: cover`, con el foco en la base de la escultura para que asome a los lados del formulario) bajo un velo de `--wc-contrast`: denso en la franja del titular y en el disclaimer, más claro en medio, con una sombra radial detrás del formulario en tablet y escritorio. Una prueba mide el píxel más desfavorable detrás del titular, el subtítulo y el disclaimer y exige contraste AA (4.5:1). Los textos alternativos viven en cada componente y las pruebas los verifican literalmente; `orden` es decorativa (alt vacío y `aria-hidden`).
 
 ### Componente `<Imagen>`
 
@@ -116,11 +116,12 @@ Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una t
 <Imagen nombre="metas" alt="…" sizes="(min-width: 960px) 500px, 100vw" forma="panel" tono="verde" />
 ```
 
-- `alt` es obligatorio: si falta o está vacío, el build falla (también si el slot no existe o falta `sizes`).
+- `alt` es obligatorio: si falta o está vacío, el build falla (también si el slot no existe o falta `sizes`). La excepción es `decorativa`: alt vacío y `aria-hidden="true"` (y el build falla si además lleva alt).
 - `<picture>` con `<source>` AVIF y WEBP y un `<img>` JPG de respaldo; cada variante lleva `srcset`, `sizes`, `width` y `height`. La caja usa `aspect-ratio`, así que no hay layout shift.
 - `loading="lazy"` y `decoding="async"` por defecto; `prioridad` (solo el Hero) pasa a `eager` con `fetchpriority="high"`.
 - Mientras carga se ve el LQIP desenfocado sobre un color de marca. Con JS, la imagen perezosa aparece con un fundido; con `prefers-reduced-motion` no hay transición y sin JS la imagen se muestra tal cual.
-- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo) o `arco` (curva + el trazo del arco encima).
+- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo), `arco` (curva + el trazo del arco encima) o `fondo` (sin proporción propia: llena su contenedor, que fija el tamaño, con `object-fit: cover`).
+- `--imagen-foco` mueve el punto de la foto que se conserva al recortar (`object-position` de la imagen y del LQIP); por defecto, el centro.
 - Si el contenedor la estira (Diferenciadores, Confianza), la imagen toma la altura del bloque vecino con `object-fit: cover` y nunca baja de su relación: no quedan huecos.
 
 ### Duotono
