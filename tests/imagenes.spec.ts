@@ -1,6 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import sharp from 'sharp';
-import { SHOTS, waitForImages, expectNoHorizontalOverflow } from './helpers';
+import { SHOTS, waitForImages, expectNoHorizontalOverflow, worstContrast } from './helpers';
 
 // Los cuatro slots del pipeline, la sección donde vive cada uno y su texto alternativo final.
 // «orden» es el fondo decorativo del cierre: alt vacío y aria-hidden. Ningún otro componente lleva imágenes.
@@ -8,8 +7,8 @@ const SLOTS = [
   {
     nombre: 'hero',
     seccion: '[data-hero]',
-    ratio: 3 / 2,
-    alt: 'Persona de pie frente a un ventanal revisando con calma sus finanzas en el teléfono, con la ciudad al fondo al atardecer.',
+    ratio: 16 / 9,
+    alt: 'Persona de pie en casa revisando con calma sus finanzas en el teléfono, con luz de mañana.',
   },
   {
     nombre: 'metas',
@@ -279,7 +278,9 @@ test.describe('Pipeline de imágenes', () => {
     expect(order.tinte).toBeGreaterThan(order.lqip);
   });
 
-  test('las imágenes conviven con el arco: curva en el Hero; en el Cierre, el arco sobre la foto', async ({ page }) => {
+  test('las imágenes conviven con el arco: en el Hero, curva y arco encima; en el Cierre, el arco sobre la foto', async ({ page }) => {
+    // Sin la entrada animada: el arco del Hero se dibuja con el scroll en móvil.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(slot(page, 'hero').locator('.imagen__arco')).toHaveCount(1);
     const mask = await slot(page, 'hero')
@@ -287,9 +288,24 @@ test.describe('Pipeline de imágenes', () => {
       .evaluate((el) => getComputedStyle(el).maskImage);
     expect(mask, 'hero: máscara con la curva').toContain('svg');
 
-    // Solo «orden» va a sangre; las del contenido no ocupan todo el ancho de la ventana.
+    // En el Hero, el arco corona la foto: arriba de todo y por encima de la imagen.
+    const arcoHero = await slot(page, 'hero').evaluate((root) => {
+      root.scrollIntoView({ block: 'start' });
+      const arc = root.querySelector('.imagen__arco')!.getBoundingClientRect();
+      const foto = root.getBoundingClientRect();
+      const stack = document.elementsFromPoint(arc.x + arc.width / 2, arc.y + arc.height * 0.1);
+      const idx = (el: Element | null) => stack.findIndex((n) => el?.contains(n));
+      return {
+        arriba: Math.round(arc.y) === Math.round(foto.y),
+        aTodoLoAncho: Math.round(arc.width) === Math.round(foto.width),
+        encima: idx(root.querySelector('.imagen__arco')) >= 0,
+      };
+    });
+    expect(arcoHero).toEqual({ arriba: true, aTodoLoAncho: true, encima: true });
+
+    // Hero y Cierre van a sangre; las del contenido no ocupan todo el ancho de la ventana.
     const viewport = page.viewportSize()!.width;
-    for (const { nombre } of SLOTS.filter((s) => s.nombre !== 'orden')) {
+    for (const { nombre } of SLOTS.filter((s) => !['hero', 'orden'].includes(s.nombre))) {
       const box = await slot(page, nombre).boundingBox();
       expect(box!.width, `${nombre} no va a sangre`).toBeLessThan(viewport);
     }
@@ -360,59 +376,51 @@ test.describe('Pipeline de imágenes', () => {
     await cierre.scrollIntoViewIfNeeded();
     await waitForImages(cierre);
 
-    const textos = ['.cierre__title', '.cierre__lead', '.cierre__disclaimer'];
-    // Color del texto (resuelto a RGB) y su caja, antes de ocultarlo para medir solo el fondo.
-    const medidas = await cierre.evaluate((section, selectors) => {
-      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-      return selectors.map((sel) => {
-        const el = section.querySelector(sel)!;
-        ctx.fillStyle = getComputedStyle(el).color;
-        ctx.fillRect(0, 0, 1, 1);
-        const r = el.getBoundingClientRect();
-        return { sel, color: [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3), box: [r.x, r.y + scrollY, r.width, r.height] };
-      });
-    }, textos);
-    await page.addStyleTag({
-      content: '#prerregistro .cierre__head, #prerregistro .cierre__head *, #prerregistro .cierre__disclaimer { color: transparent !important; } #prerregistro .cierre__horizon { visibility: hidden; }',
-    });
-
-    const luminancia = ([r, g, b]: number[]) => {
-      const canal = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
-    };
-    const contraste = (a: number[], b: number[]) => {
-      const [hi, lo] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
-    };
-
-    for (const { sel, color, box } of medidas) {
-      const [x, y, width, height] = box;
-      await page.evaluate((top) => window.scrollTo(0, top - 80), y);
-      const scroll = await page.evaluate(() => scrollY);
-      const png = await page.screenshot({ clip: { x, y: y - scroll, width, height } });
-      const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      // El píxel más desfavorable del fondo detrás del texto.
-      let peor = Infinity;
-      for (let i = 0; i < data.length; i += 3) peor = Math.min(peor, contraste(color, [data[i], data[i + 1], data[i + 2]]));
+    // El píxel más desfavorable del fondo detrás de cada texto, con el texto y el arco ocultos.
+    const peores = await worstContrast(
+      page,
+      '#prerregistro',
+      ['.cierre__title', '.cierre__lead', '.cierre__disclaimer'],
+      '#prerregistro .cierre__head, #prerregistro .cierre__head *, #prerregistro .cierre__disclaimer { color: transparent !important; } #prerregistro .cierre__horizon { visibility: hidden; }',
+    );
+    for (const [sel, peor] of Object.entries(peores)) {
       expect(peor, `${sel}: contraste mínimo sobre la foto`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  test('Hero: la persona de la foto queda a la vista; el panel la traslapa sin taparla', async ({ page }) => {
+  test('Hero: la foto cubre la sección a sangre (en móvil, desde el pie del texto), detrás del contenido', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    const hero = (await page.locator('[data-hero]').boundingBox())!;
     const foto = (await slot(page, 'hero').boundingBox())!;
-    const panel = (await page.locator('.panel').boundingBox())!;
-    // En la foto la persona ocupa el tercio izquierdo y el muro liso la derecha.
-    if (page.viewportSize()!.width >= 960) {
-      // Escritorio: el panel se alinea a la derecha del visual, sobre el muro, y deja libre el 35% izquierdo.
-      expect(Math.round(panel.x + panel.width)).toBe(Math.round(foto.x + foto.width));
-      expect(panel.x - foto.x).toBeGreaterThanOrEqual(foto.width * 0.35);
-      expect(panel.y).toBeLessThan(foto.y + foto.height);
+    const img = (await slot(page, 'hero').locator('img').boundingBox())!;
+    const texto = (await page.locator('.hero__texto').boundingBox())!;
+    const vw = page.viewportSize()!.width;
+
+    // Borde a borde y hasta el pie de la sección; la caja la fija la sección y la foto la cubre.
+    for (const box of [foto, img]) {
+      expect(Math.round(box.x)).toBe(0);
+      expect(Math.round(box.width)).toBe(vw);
+      expect(Math.round(box.y + box.height)).toBe(Math.round(hero.y + hero.height));
+    }
+    expect(await slot(page, 'hero').locator('img').evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover');
+    if (vw >= 960) {
+      // Escritorio: toda la sección, de arriba abajo.
+      expect(Math.round(foto.y)).toBe(Math.round(hero.y));
     } else {
-      // Móvil: el panel solo traslapa la franja inferior (escritorio y alfombra).
-      expect(panel.y).toBeGreaterThanOrEqual(foto.y + foto.height * 0.75);
-      expect(panel.y).toBeLessThan(foto.y + foto.height);
+      // Móvil: empieza bajo el texto, con la cúpula del arco completa.
+      expect(foto.y).toBeGreaterThanOrEqual(texto.y + texto.height);
+    }
+
+    // El contenido va por encima de la foto.
+    for (const sel of ['.hero__title', '.hero__actions', '.panel']) {
+      const encima = await page.locator(sel).evaluate((el) => {
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return !!top && el.contains(top);
+      });
+      expect(encima, `${sel} sobre la foto`).toBe(true);
     }
   });
 

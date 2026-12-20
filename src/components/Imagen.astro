@@ -21,8 +21,9 @@ interface Props {
   /** Imagen principal de la primera pantalla: carga eager y fetchpriority alto. */
   prioridad?: boolean;
   /** recta: sin recorte · panel: esquinas de panel · curva: borde superior con la curva del arco · arco: curva + el arco encima ·
-   *  fondo: llena su contenedor (cover), que es quien fija el tamaño; para imágenes de fondo a sangre. */
-  forma?: 'recta' | 'panel' | 'curva' | 'arco' | 'fondo';
+   *  fondo: llena su contenedor (cover), que es quien fija el tamaño; para imágenes de fondo a sangre ·
+   *  fondo-arco: como fondo, con el borde superior en la curva del arco y el arco encima. */
+  forma?: 'recta' | 'panel' | 'curva' | 'arco' | 'fondo' | 'fondo-arco';
   /** Pareja de tonos del duotono (tokens de marca). marfil: luz marfil · verde: marfil con un toque de
    *  verde suave (fotos sobre fondo claro) · bosque: verde apagado (fotos sobre el verde de contraste). */
   tono?: 'marfil' | 'verde' | 'bosque';
@@ -77,7 +78,7 @@ const gradientId = `imagen-${nombre}-arco`;
     </picture>
   </div>
   {
-    forma === 'arco' && (
+    (forma === 'arco' || forma === 'fondo-arco') && (
       <svg class="imagen__arco" viewBox="115 84 1316 182" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="1431" y2="0">
@@ -179,11 +180,14 @@ const gradientId = `imagen-${nombre}-arco`;
 
   /* Fondo: sin proporción propia; la caja la fija el contenedor (sin layout shift) y la foto la cubre. */
   .imagen--fondo,
-  .imagen--fondo .imagen__marco {
+  .imagen--fondo .imagen__marco,
+  .imagen--fondo-arco,
+  .imagen--fondo-arco .imagen__marco {
     height: 100%;
   }
 
-  .imagen--fondo .imagen__marco {
+  .imagen--fondo .imagen__marco,
+  .imagen--fondo-arco .imagen__marco {
     aspect-ratio: auto;
   }
 
@@ -194,7 +198,8 @@ const gradientId = `imagen-${nombre}-arco`;
   /* Curva: el borde superior sigue la curva interior del arco del logotipo, a todo el ancho. La máscara
      guarda su proporción (100% auto) y es mucho más alta que la imagen, así que sirve para cualquier relación. */
   .imagen--curva .imagen__marco,
-  .imagen--arco .imagen__marco {
+  .imagen--arco .imagen__marco,
+  .imagen--fondo-arco .imagen__marco {
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1316' height='3948' viewBox='115 84 1316 3948'%3E%3Cpath d='M115 266 C568 56 1074 66 1431 266 V4032 H115 Z'/%3E%3C/svg%3E")
       0 0 / 100% auto no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1316' height='3948' viewBox='115 84 1316 3948'%3E%3Cpath d='M115 266 C568 56 1074 66 1431 266 V4032 H115 Z'/%3E%3C/svg%3E")

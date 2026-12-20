@@ -22,41 +22,45 @@ const goals = [
 ];
 ---
 
-<section class="hero wrap" aria-labelledby="hero-title" data-hero>
-  <div class="hero__head">
-    <p class="hero__eyebrow" data-intro>WealthCoach by Epicurus</p>
-    <h1 id="hero-title" class="hero__title">
-      <span class="hero__line"><span class="hero__line-inner" data-intro>Todo tu patrimonio en orden.</span></span>{' '}
-      <span class="hero__line"><span class="hero__line-inner" data-intro>Tu inversión, acompañada.</span></span>
-    </h1>
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <!-- Slot «hero»: a sangre de toda la sección, persona al centro, bajo el arco del logotipo. En móvil la
+       foto (16:9) cubre una caja alta y se escala a su alto: unas 2.6 veces el ancho de la ventana. -->
+  <div class="hero__fondo">
+    <Imagen
+      nombre="hero"
+      alt="Persona de pie en casa revisando con calma sus finanzas en el teléfono, con luz de mañana."
+      sizes="(min-width: 960px) 100vw, 260vw"
+      prioridad
+      forma="fondo-arco"
+      tono="verde"
+    />
   </div>
 
-  <div class="hero__body">
-    <p class="hero__lede" data-intro>
-      Un asesor en inversiones independiente te acompaña, con tu cuenta a tu nombre en Interactive Brokers. La app
-      WealthCoach ordena tus cuentas, deudas y metas en un solo lugar.
-    </p>
-    <div class="hero__actions" data-intro>
-      <a class="btn btn--primary" href="#prerregistro">Quiero mi lugar</a>
-      <a class="btn btn--secondary" href="#como-funciona">Ver cómo funciona</a>
-    </div>
-    <p class="hero__note" data-intro>
-      Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta. El prerregistro no implica la apertura de
-      una cuenta ni la contratación de servicios.
-    </p>
-  </div>
+  <div class="hero__inner wrap">
+    <!-- Texto sobre un papel translúcido: legible sin tapar la foto. -->
+    <div class="hero__texto">
+      <div class="hero__head">
+        <p class="hero__eyebrow" data-intro>WealthCoach by Epicurus</p>
+        <h1 id="hero-title" class="hero__title">
+          <span class="hero__line"><span class="hero__line-inner" data-intro>Todo tu patrimonio en orden.</span></span>{' '}
+          <span class="hero__line"><span class="hero__line-inner" data-intro>Tu inversión, acompañada.</span></span>
+        </h1>
+      </div>
 
-  <div class="hero__visual">
-    <!-- Slot «hero» (3:2): el arco del logotipo corona la imagen y el panel Patrimonio la traslapa. -->
-    <div class="hero__foto">
-      <Imagen
-        nombre="hero"
-        alt="Persona de pie frente a un ventanal revisando con calma sus finanzas en el teléfono, con la ciudad al fondo al atardecer."
-        sizes="(min-width: 1240px) 680px, (min-width: 960px) calc(58vw - 80px), calc(100vw - 32px)"
-        prioridad
-        forma="arco"
-        tono="verde"
-      />
+      <div class="hero__body">
+        <p class="hero__lede" data-intro>
+          Un asesor en inversiones independiente te acompaña, con tu cuenta a tu nombre en Interactive Brokers. La app
+          WealthCoach ordena tus cuentas, deudas y metas en un solo lugar.
+        </p>
+        <div class="hero__actions" data-intro>
+          <a class="btn btn--primary" href="#prerregistro">Quiero mi lugar</a>
+          <a class="btn btn--secondary" href="#como-funciona">Ver cómo funciona</a>
+        </div>
+        <p class="hero__note" data-intro>
+          Déjanos tus datos y te avisamos en cuanto puedas abrir tu cuenta. El prerregistro no implica la apertura de
+          una cuenta ni la contratación de servicios.
+        </p>
+      </div>
     </div>
 
     <figure class="panel" aria-label="Ilustración del panel Patrimonio de la app WealthCoach, con datos ficticios" data-intro>
@@ -122,14 +126,6 @@ const goals = [
 </section>
 
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--wc-space-7);
-    /* Móvil: arranque corto bajo el logotipo; el escritorio redefine el padding más abajo. */
-    padding-block: var(--wc-space-3) var(--wc-section-gap-s);
-  }
-
   .hero__eyebrow {
     margin-block-end: var(--wc-space-4);
     color: var(--wc-primary);
@@ -161,6 +157,7 @@ const goals = [
 
   .hero__lede {
     max-width: 42ch;
+    margin-block-start: var(--wc-space-6);
     font-size: var(--wc-text-lead);
     line-height: 1.5;
     text-wrap: pretty;
@@ -232,29 +229,79 @@ const goals = [
     background: var(--wc-surface);
   }
 
-
-  /* Visual: imagen bajo el arco + panel que la traslapa */
-  .hero__visual {
+  /* ——— Composición a sangre ———
+     Móvil: el texto arriba sobre su papel; bajo él, la foto a sangre hasta el final de la sección, coronada
+     por el arco; la persona asoma bajo el texto y el panel condensado cierra la sección sobre el piso. */
+  .hero {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    min-width: 0;
-    margin-block-start: var(--wc-space-7);
+    grid-template-columns: minmax(0, 1fr);
+    overflow: clip;
+    padding-block-start: var(--wc-space-3);
+    /* La foto llega al borde inferior: un respiro de marfil antes de la sección siguiente. */
+    margin-block-end: var(--wc-space-6);
   }
 
-  .hero__foto {
-    min-width: 0;
+  .hero__inner {
+    display: contents;
   }
 
-  /* El arco se dibuja con la entrada: oculto solo si habrá animación (como los demás [data-intro]). */
-  :global(html.motion-ready) .hero__foto :global(.imagen__arco) {
-    opacity: 0;
-  }
-
+  /* Todo en la misma columna: el panel comparte fila con la foto y va encima de ella. */
+  .hero__texto,
   .panel {
     position: relative;
     z-index: 1;
+    grid-column: 1;
+    justify-self: center;
+    width: min(100% - 2 * var(--wc-gutter), var(--wc-container));
     min-width: 0;
-    margin-block-start: calc(-1 * var(--wc-space-8));
-    margin-inline: var(--wc-space-3);
+  }
+
+  .hero__texto {
+    grid-row: 1;
+    padding: var(--wc-space-6) var(--wc-space-5);
+    border-radius: var(--wc-radius-panel);
+    /* Papel translúcido: marfil al 82% con un leve desenfoque de lo que queda detrás. */
+    background: color-mix(in oklab, var(--wc-background) 82%, transparent);
+    -webkit-backdrop-filter: blur(var(--wc-space-3));
+    backdrop-filter: blur(var(--wc-space-3));
+  }
+
+  .hero__fondo {
+    position: relative;
+    z-index: -1;
+    grid-row: 2;
+    grid-column: 1;
+    /* Empieza justo bajo el texto: la cúpula y el trazo del arco se ven completos, a sangre. */
+    margin-block-start: var(--wc-space-6);
+  }
+
+  /* La persona al centro; en móvil la foto se ancla arriba para que la cabeza asome bajo el arco. */
+  .hero__fondo :global(.imagen) {
+    --imagen-foco: 52% 0%;
+  }
+
+  /* El pie de la foto se funde con el marfil de la página: sin orilla contra la sección siguiente. */
+  .hero__fondo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: var(--wc-space-9);
+    background: linear-gradient(to bottom, transparent, var(--wc-background));
+    pointer-events: none;
+  }
+
+  /* El arco se dibuja con la entrada: oculto solo si habrá animación (como los demás [data-intro]). */
+  :global(html.motion-ready) .hero__fondo :global(.imagen__arco) {
+    opacity: 0;
+  }
+
+  /* La ventana entre el texto y el panel es donde se ve a la persona. */
+  .panel {
+    grid-row: 2;
+    margin-block: clamp(320px, 92vw, 460px) var(--wc-section-gap-s);
   }
 
   .panel__grid {
@@ -453,6 +500,14 @@ const goals = [
     font-variant-numeric: tabular-nums;
   }
 
+  /* Panel condensado en móvil: solo la celda Patrimonio (cifra y distribución). */
+  @media (max-width: 639.98px) {
+    .cell--ledger,
+    .cell--goals {
+      display: none;
+    }
+  }
+
   @media (max-width: 479.98px) {
     .hero__actions .btn {
       flex: 1 1 100%;
@@ -460,6 +515,10 @@ const goals = [
   }
 
   @media (min-width: 640px) {
+    .hero__texto {
+      padding: var(--wc-space-7);
+    }
+
     .cell {
       padding: var(--wc-space-5) var(--wc-space-6);
     }
@@ -470,52 +529,49 @@ const goals = [
     }
   }
 
-  /* Escritorio: texto a la izquierda; arco y panel a la derecha, el arco a la altura del logotipo. */
+  /* Escritorio: la foto cubre toda la sección; texto a la izquierda, persona al centro, panel a la derecha. */
   @media (min-width: 960px) {
     .hero {
-      /* Texto en cinco partes y visual en siete: la imagen necesita ancho para asomar junto al panel. */
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      /* El panel es más alto que el texto: las filas vacías de arriba y abajo reparten lo que sobra,
-         y la columna de texto queda centrada en bloque frente al panel. */
-      grid-template-rows: 1fr auto auto 1fr;
-      grid-template-areas:
-        '. visual'
-        'head visual'
-        'body visual'
-        '. visual';
-      column-gap: clamp(var(--wc-space-8), 6vw, var(--wc-space-10));
-      row-gap: 0;
-      padding-block: var(--wc-space-6) var(--wc-space-8);
+      display: block;
+      padding-block: 0;
     }
 
-    .hero__head {
-      grid-area: head;
+    .hero__fondo {
+      position: absolute;
+      inset: 0;
+      margin: 0;
     }
 
-    .hero__body {
-      grid-area: body;
-      margin-block-start: var(--wc-space-7);
+    .hero__fondo :global(.imagen) {
+      --imagen-foco: 50% 35%;
     }
 
-    .hero__visual {
-      grid-area: visual;
-      margin-block-start: calc(-1 * var(--wc-space-9));
+    .hero__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 30rem) minmax(var(--wc-space-10), 1fr) minmax(0, 26rem);
+      grid-template-areas: 'texto . panel';
+      align-items: center;
+      /* Una sola pantalla (1440 × 900): el panel sube bajo la cúpula del arco y el texto se centra frente a él. */
+      padding-block: var(--wc-space-8) var(--wc-space-6);
     }
 
-    /* Collage en una sola pantalla: la imagen (3:2) ocupa el ancho del visual bajo el arco y el panel sube
-       hasta justo bajo la cúpula, alineado a la derecha sobre el muro liso de la foto: la persona y el
-       ventanal quedan a la vista a la izquierda, junto al titular. El panel toma el 60% del visual y nunca
-       menos del ancho en que su cifra y su leyenda caben en una línea.
-       Los márgenes en % se miden contra el ancho del visual: la imagen mide 66.667% de alto. */
+    .hero__texto,
     .panel {
-      justify-self: end;
-      width: max(60%, 24rem);
-      margin-block-start: -56.667%;
-      margin-inline: 0;
+      width: auto;
+      margin: 0;
+    }
+
+    .hero__texto {
+      grid-area: texto;
+    }
+
+    .panel {
+      grid-area: panel;
     }
 
     .hero__title {
-      font-size: clamp(3rem, 1rem + 3.6vw, 5rem);
+      /* Más contenido que en el split anterior: el titular cabe en el papel en tres líneas. */
+      font-size: clamp(2.5rem, 0.8rem + 2.2vw, 3.5rem);
       text-wrap: balance;
     }
   }
@@ -561,7 +617,7 @@ const goals = [
 
         if (desktop) {
           intro
-            .fromTo('.hero__foto .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
+            .fromTo('.hero__fondo .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.6, ease: 'power2.inOut' }, 0.2)
             .fromTo('.panel', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.1 }, 0.7)
             // Bajo la celda Patrimonio, cuentas y metas se despliegan una tras otra, por tiempo y no por scroll:
             // el panel queda completo antes de que haga falta bajar.
@@ -574,10 +630,10 @@ const goals = [
             .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, duration: 1.2, ease: 'power3.inOut' }, 1)
             .fromTo('.goal__fill', { scaleX: 0 }, { scaleX: goalProgress, duration: 1.2, stagger: 0.15, ease: 'power3.out' }, 1.3);
         } else {
-          // En móvil el arco y el panel están bajo el pliegue: se revelan con el scroll.
+          // En móvil el panel está bajo el pliegue: el arco y el panel se revelan con el scroll.
           gsap
-            .timeline({ scrollTrigger: { trigger: '.hero__visual', start: 'top 92%', end: 'top 40%', scrub: 0.6 } })
-            .fromTo('.hero__foto .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0)
+            .timeline({ scrollTrigger: { trigger: '.panel', start: 'top 100%', end: 'top 55%', scrub: 0.6 } })
+            .fromTo('.hero__fondo .imagen__arco', { autoAlpha: 1, clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0)
             .fromTo('.panel', { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: 'none' }, 0.15)
             .fromTo('.mix', { clipPath: ARC_HIDDEN }, { clipPath: ARC_SHOWN, ease: 'none' }, 0.45);
 
