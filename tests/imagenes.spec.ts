@@ -355,6 +355,8 @@ test.describe('Pipeline de imágenes', () => {
     // Detrás del contenido: el formulario, el titular y el disclaimer quedan por encima de la foto.
     for (const sel of ['.cierre__title', '.cierre__panel', '.cierre__disclaimer']) {
       const arriba = await cierre.locator(sel).evaluate((el) => {
+        // Al centro de la pantalla: ni fuera de ella ni bajo la cabecera fija.
+        el.scrollIntoView({ block: 'center' });
         const r = el.getBoundingClientRect();
         const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return !!top && el.contains(top);
@@ -363,10 +365,12 @@ test.describe('Pipeline de imágenes', () => {
     }
 
     // El formulario flota centrado, con la foto asomando arriba y abajo de él.
+    // (Las dos cajas se miden con el mismo scroll.)
     const panel = (await cierre.locator('.cierre__panel').boundingBox())!;
-    expect(Math.abs(panel.x + panel.width / 2 - seccion.width / 2)).toBeLessThanOrEqual(1);
-    expect(panel.y).toBeGreaterThan(seccion.y);
-    expect(panel.y + panel.height).toBeLessThan(seccion.y + seccion.height);
+    const sec = (await cierre.boundingBox())!;
+    expect(Math.abs(panel.x + panel.width / 2 - sec.width / 2)).toBeLessThanOrEqual(1);
+    expect(panel.y).toBeGreaterThan(sec.y);
+    expect(panel.y + panel.height).toBeLessThan(sec.y + sec.height);
   });
 
   test('Cierre: el velo deja el titular, el subtítulo y el disclaimer en contraste AA sobre la foto', async ({ page }) => {

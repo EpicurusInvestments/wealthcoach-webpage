@@ -65,7 +65,8 @@ export async function worstContrast(page: Page, scope: string, selectors: string
   const out: Record<string, number> = {};
   for (const { sel, color, box } of items) {
     const [x, y, width, height] = box;
-    await page.evaluate((top) => window.scrollTo(0, top - 80), y);
+    // A un tercio de la pantalla: lejos de la cabecera fija y de su sombra.
+    await page.evaluate((top) => window.scrollTo(0, top - innerHeight / 3), y);
     const scroll = await page.evaluate(() => scrollY);
     const png = await page.screenshot({ clip: { x, y: y - scroll, width, height } });
     const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
