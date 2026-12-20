@@ -1,0 +1,392 @@
+---
+// Cabecera fija de la página: logotipo, anclas a las secciones y el CTA de prerregistro.
+// Sin JS queda sólida (marfil) y en móvil solo muestra el logotipo y el CTA; con JS es transparente
+// arriba de todo, sólida al hacer scroll, con menú desplegable en móvil y la sección activa resaltada.
+const links = [
+  { href: '#como-funciona', label: 'Cómo funciona' },
+  { href: '#la-app', label: 'La app' },
+  { href: '#confianza', label: 'Confianza' },
+  { href: '#precios', label: 'Precios' },
+  { href: '#preguntas', label: 'Preguntas' },
+];
+---
+
+<!-- Marca la parte de arriba de la página: mientras se ve, la cabecera es transparente. -->
+<div class="site-header__sentinel" aria-hidden="true" data-header-sentinel></div>
+
+<header class="site-header" data-header>
+  <div class="site-header__bar wrap">
+    <!-- Guía de TI: el logotipo reducido desde 240 px; en pantallas más pequeñas, el icono. -->
+    <a class="site-header__home" href="/" aria-label="WealthCoach, inicio">
+      <img class="site-header__logo" src="/brand/WC_O5_reducido_color.svg" alt="" width="240" height="84" />
+      <img class="site-header__icon" src="/iconos/WC_app_claro.svg" alt="" width="48" height="48" />
+    </a>
+
+    <nav class="site-header__nav" aria-label="Principal">
+      <ul class="site-header__links">
+        {
+          links.map((link) => (
+            <li>
+              <a class="site-header__link" href={link.href} data-nav-link>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="site-header__cta" href="#prerregistro">Quiero mi lugar</a>
+
+    <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="menu-movil" hidden data-menu-toggle>
+      <span class="visually-hidden">Menú</span>
+      <span class="site-header__bars" aria-hidden="true"></span>
+    </button>
+
+    <div class="site-header__menu" id="menu-movil" hidden data-menu>
+      <nav aria-label="Principal">
+        <ul class="site-header__menu-links">
+          {
+            links.map((link) => (
+              <li>
+                <a class="site-header__menu-link" href={link.href} data-nav-link>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  // Antes de pintar: arriba de todo la cabecera ya nace transparente (sin parpadeo de la sombra).
+  if (window.scrollY < 8) document.querySelector('[data-header]').setAttribute('data-top', '');
+</script>
+
+<style>
+  /* Un tramo de 8 px arriba de la página: mientras está a la vista, la cabecera va transparente. */
+  .site-header__sentinel {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: var(--wc-space-2);
+    pointer-events: none;
+  }
+
+  /* Sticky y en el flujo: ocupa siempre su alto, así que fijarse no mueve nada (sin layout shift). */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--wc-header-h);
+    background: var(--wc-background);
+    box-shadow:
+      0 1px 0 var(--wc-line),
+      0 var(--wc-space-2) var(--wc-space-6) calc(-1 * var(--wc-space-4)) color-mix(in oklab, var(--wc-contrast) 35%, transparent);
+    color: var(--wc-primary);
+    transition:
+      background-color 300ms var(--wc-ease-out),
+      box-shadow 300ms var(--wc-ease-out),
+      color 300ms var(--wc-ease-out);
+  }
+
+  /* Arriba de todo, sobre el marfil con el que arranca el Hero: transparente, enlaces en verde profundo. */
+  .site-header[data-top]:not([data-open]) {
+    background: transparent;
+    box-shadow:
+      0 1px 0 transparent,
+      0 var(--wc-space-2) var(--wc-space-6) calc(-1 * var(--wc-space-4)) transparent;
+    color: var(--wc-contrast);
+  }
+
+  .site-header__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--wc-space-3);
+    height: 100%;
+  }
+
+  .site-header__home {
+    display: inline-flex;
+    flex: none;
+    margin-inline-end: auto;
+    border-radius: var(--wc-radius-control);
+  }
+
+  .site-header__logo {
+    display: none;
+    width: 240px;
+    height: auto;
+  }
+
+  .site-header__icon {
+    display: block;
+    width: var(--wc-space-8);
+    height: var(--wc-space-8);
+    border-radius: var(--wc-radius-control);
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__links,
+  .site-header__menu-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__link,
+  .site-header__menu-link {
+    color: inherit;
+    font-size: var(--wc-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* Subrayado al pasar el cursor y en la sección activa. */
+  .site-header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--wc-space-1);
+    border-radius: var(--wc-radius-control);
+    background: linear-gradient(currentColor, currentColor) no-repeat 50% calc(100% - var(--wc-space-2)) / 0 2px;
+    transition: background-size var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .site-header__link:hover,
+  .site-header__link[aria-current='true'] {
+    background-size: calc(100% - 2 * var(--wc-space-1)) 2px;
+  }
+
+  .site-header__cta {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--wc-space-4);
+    border-radius: var(--wc-radius-control);
+    background: var(--wc-primary);
+    color: var(--wc-background);
+    font-size: var(--wc-text-sm);
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .site-header__cta:hover {
+    background: var(--wc-contrast);
+  }
+
+  /* Hamburguesa: dos trazos que se cruzan en una X al abrir. */
+  .site-header__toggle {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--wc-line-strong);
+    border-radius: var(--wc-radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .site-header__toggle[hidden] {
+    display: none;
+  }
+
+  .site-header__bars,
+  .site-header__bars::before,
+  .site-header__bars::after {
+    display: block;
+    width: var(--wc-space-5);
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform var(--wc-duration-fast) var(--wc-ease-out),
+      opacity var(--wc-duration-fast) var(--wc-ease-out);
+  }
+
+  .site-header__bars {
+    position: relative;
+  }
+
+  .site-header__bars::before,
+  .site-header__bars::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+  }
+
+  .site-header__bars::before {
+    transform: translateY(-6px);
+  }
+
+  .site-header__bars::after {
+    transform: translateY(6px);
+  }
+
+  [aria-expanded='true'] .site-header__bars {
+    background: transparent;
+  }
+
+  [aria-expanded='true'] .site-header__bars::before {
+    transform: rotate(45deg);
+  }
+
+  [aria-expanded='true'] .site-header__bars::after {
+    transform: rotate(-45deg);
+  }
+
+  /* Panel del menú móvil: a todo el ancho, justo bajo la cabecera, sin empujar la página. */
+  .site-header__menu {
+    position: absolute;
+    inset: 100% calc(-1 * var(--wc-gutter)) auto;
+    padding: var(--wc-space-2) var(--wc-gutter) var(--wc-space-5);
+    border-block-start: 1px solid var(--wc-line);
+    background: var(--wc-background);
+    box-shadow: 0 var(--wc-space-6) var(--wc-space-7) calc(-1 * var(--wc-space-6)) color-mix(in oklab, var(--wc-contrast) 35%, transparent);
+  }
+
+  .site-header__menu[hidden] {
+    display: none;
+  }
+
+  .site-header__menu-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--wc-space-8);
+    border-block-end: 1px solid var(--wc-line);
+    color: var(--wc-contrast);
+    font-size: var(--wc-text-base);
+  }
+
+  .site-header__menu-link[aria-current='true'] {
+    color: var(--wc-primary);
+  }
+
+  @media (min-width: 520px) {
+    .site-header__logo {
+      display: block;
+    }
+
+    .site-header__icon {
+      display: none;
+    }
+  }
+
+  /* Escritorio: los enlaces en línea entre el logotipo y el CTA; sin hamburguesa ni panel. */
+  @media (min-width: 1080px) {
+    .site-header__bar {
+      gap: var(--wc-space-6);
+    }
+
+    .site-header__nav {
+      display: block;
+    }
+
+    .site-header__links {
+      display: flex;
+      gap: var(--wc-space-5);
+    }
+
+    .site-header__toggle,
+    .site-header__menu {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-header__link,
+    .site-header__bars,
+    .site-header__bars::before,
+    .site-header__bars::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const sentinel = document.querySelector<HTMLElement>('[data-header-sentinel]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = header?.querySelector<HTMLElement>('[data-menu]');
+
+  if (header && sentinel) {
+    // Transparente mientras el tramo de arriba está a la vista; sólida en cuanto se hace scroll.
+    new IntersectionObserver(([entry]) => header.toggleAttribute('data-top', entry.isIntersecting)).observe(sentinel);
+  }
+
+  // Menú móvil: abre y cierra con el botón, se cierra al elegir un enlace, con Esc o al tocar fuera.
+  if (header && toggle && menu) {
+    toggle.hidden = false;
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      header.toggleAttribute('data-open', open);
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !header.contains(event.target as Node)) setOpen(false);
+    });
+    window.matchMedia('(min-width: 1080px)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+
+  // Sección activa: la que cruza una línea a un tercio de la pantalla, bajo la cabecera.
+  if (header) {
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+    const sections = [...new Set(links.map((link) => link.hash))]
+      .map((hash) => document.querySelector<HTMLElement>(hash))
+      .filter((section): section is HTMLElement => section !== null);
+    let pending = false;
+
+    const update = () => {
+      pending = false;
+      const line = header.offsetHeight + window.innerHeight / 3;
+      const active = sections.find((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= line && bottom > line;
+      });
+      for (const link of links) {
+        if (active && link.hash === `#${active.id}`) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

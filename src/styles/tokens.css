@@ -77,8 +77,22 @@
   /* Retícula */
   --wc-container: 1240px;
   --wc-gutter: clamp(16px, 4vw, 48px);
+  /* Alto de la cabecera fija: el icono en móvil, el logotipo reducido (240 px) desde 520 y los enlaces desde 1080. */
+  --wc-header-h: 64px;
 
   /* Movimiento */
   --wc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --wc-duration-fast: 180ms;
+}
+
+@media (min-width: 520px) {
+  :root {
+    --wc-header-h: 72px;
+  }
+}
+
+@media (min-width: 1080px) {
+  :root {
+    --wc-header-h: 80px;
+  }
 }

@@ -92,6 +92,11 @@ a {
   transform: none;
 }
 
+/* Las anclas aterrizan bajo la cabecera fija: el scroll nativo y Lenis leen scroll-padding-top. */
+html {
+  scroll-padding-top: var(--wc-header-h);
+}
+
 /* Lenis (equivalente a lenis/dist/lenis.css) */
 html.lenis,
 html.lenis body {
