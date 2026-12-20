@@ -186,8 +186,8 @@ test.describe('Confianza y seguridad', () => {
 test('el orden de la página es Funciones, Coach y Confianza', async ({ page }) => {
   await page.goto('/');
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id));
-  const start = ids.indexOf('funciones');
-  expect(ids.slice(start, start + 3)).toEqual(['funciones', 'coach', 'confianza']);
+  const start = ids.indexOf('la-app');
+  expect(ids.slice(start, start + 3)).toEqual(['la-app', 'coach', 'confianza']);
 });
 
 test('el Coach escribe la respuesta al entrar en vista y la deja completa', async ({ page }) => {
