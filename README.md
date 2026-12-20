@@ -80,7 +80,7 @@ Los recursos de marca originales están en `_marca/` (ignorada por git).
 - Colores: solo a través de los tokens `--wc-*` de `src/styles/tokens.css`. Los derivados (`--wc-paper`, `--wc-line`, etc.) son mezclas de la paleta, no tonos nuevos.
 - Tipografía: Instrument Serif para titulares, Inter para cuerpo e interfaz, JetBrains Mono para cifras.
 - Logotipo: el reducido no se usa por debajo de 240 px de ancho (guía de TI).
-- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`; corona la imagen del Hero, cuyo borde superior sigue su curva. Coach y el Cierre lo usan a todo lo ancho como horizonte (componente BrandHorizon) y Confianza corona con él cada sello.
+- El arco del Hero es el trazo del arco del logotipo maestro, con el degradado `#84D6B9 → #0F6E56 → #022B1A`; corona la foto a sangre del Hero, cuyo borde superior sigue su curva. Coach y el Cierre lo usan a todo lo ancho como horizonte (componente BrandHorizon) y Confianza corona con él cada sello.
 - Sobre el fondo de contraste (Coach) el texto y las líneas usan `--wc-on-contrast`, `--wc-on-contrast-muted` y `--wc-line-on-contrast`.
 
 ## Imágenes
@@ -103,12 +103,12 @@ La salida no se versiona: `predev`, `prebuild` y `precheck` corren el pipeline, 
 
 | Slot | Componente | Relación | Carga | Forma |
 | --- | --- | --- | --- | --- |
-| `hero` | Hero | 3:2 | eager, `fetchpriority="high"` | bajo el arco; en escritorio el panel Patrimonio la traslapa a la derecha, sobre el muro liso, y deja a la vista a la persona y el ventanal |
+| `hero` | Hero | 16:9 | eager, `fetchpriority="high"` | a sangre bajo el arco (`forma="fondo-arco"`): en escritorio cubre la sección, con el texto a la izquierda sobre papel marfil translúcido, la persona al centro y el panel Patrimonio a la derecha; en móvil empieza bajo el texto y el panel, condensado, va sobre su parte baja |
 | `metas` | Diferenciadores | 4:3 | lazy | junto a «Frente a otras opciones», a su altura |
 | `acompanamiento` | Confianza | 4:3 | lazy | junto al bloque de equipo, a su altura |
 | `orden` | Cierre | 16:9 | lazy | fondo decorativo a sangre de toda la sección (`forma="fondo"`), bajo el arco de marca y un velo de contraste; el formulario flota encima |
 
-Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2528×1696). En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados. En el Cierre la foto cubre la sección (`object-fit: cover`, con el foco en la base de la escultura para que asome a los lados del formulario) bajo un velo de `--wc-contrast`: denso en la franja del titular y en el disclaimer, más claro en medio, con una sombra radial detrás del formulario en tablet y escritorio. Una prueba mide el píxel más desfavorable detrás del titular, el subtítulo y el disclaimer y exige contraste AA (4.5:1). Los textos alternativos viven en cada componente y las pruebas los verifican literalmente; `orden` es decorativa (alt vacío y `aria-hidden`).
+Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una tolerancia del 2% (el hero mide 2752×1536). En el Hero el papel del texto es marfil al 82% con un leve desenfoque; una prueba mide el píxel más desfavorable detrás de cada texto (papel sobre la foto) y exige AA, y otra que el Hero quepa en 1440×900. En Diferenciadores y Confianza la foto toma la altura del bloque vecino y se recorta por los lados. En el Cierre la foto cubre la sección (`object-fit: cover`, con el foco en la base de la escultura para que asome a los lados del formulario) bajo un velo de `--wc-contrast`: denso en la franja del titular y en el disclaimer, más claro en medio, con una sombra radial detrás del formulario en tablet y escritorio. Una prueba mide el píxel más desfavorable detrás del titular, el subtítulo y el disclaimer y exige contraste AA (4.5:1). Los textos alternativos viven en cada componente y las pruebas los verifican literalmente; `orden` es decorativa (alt vacío y `aria-hidden`).
 
 ### Componente `<Imagen>`
 
@@ -120,7 +120,7 @@ Las fuentes son las fotos finales (JPG). Su proporción es la del slot con una t
 - `<picture>` con `<source>` AVIF y WEBP y un `<img>` JPG de respaldo; cada variante lleva `srcset`, `sizes`, `width` y `height`. La caja usa `aspect-ratio`, así que no hay layout shift.
 - `loading="lazy"` y `decoding="async"` por defecto; `prioridad` (solo el Hero) pasa a `eager` con `fetchpriority="high"`.
 - Mientras carga se ve el LQIP desenfocado sobre un color de marca. Con JS, la imagen perezosa aparece con un fundido; con `prefers-reduced-motion` no hay transición y sin JS la imagen se muestra tal cual.
-- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo), `arco` (curva + el trazo del arco encima) o `fondo` (sin proporción propia: llena su contenedor, que fija el tamaño, con `object-fit: cover`).
+- `forma`: `recta`, `panel` (esquinas de panel), `curva` (borde superior con la curva interior del arco del logotipo), `arco` (curva + el trazo del arco encima), `fondo` (sin proporción propia: llena su contenedor, que fija el tamaño, con `object-fit: cover`) o `fondo-arco` (como `fondo`, con la curva y el trazo del arco).
 - `--imagen-foco` mueve el punto de la foto que se conserva al recortar (`object-position` de la imagen y del LQIP); por defecto, el centro.
 - Si el contenedor la estira (Diferenciadores, Confianza), la imagen toma la altura del bloque vecino con `object-fit: cover` y nunca baja de su relación: no quedan huecos.
 
@@ -146,8 +146,8 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 ## Movimiento
 
 - Al cargar, el titular sube línea por línea y el texto aparece después.
-- En escritorio, el arco se dibuja de izquierda a derecha y el panel aparece bajo él; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
-- En móvil, el arco y el panel están bajo el pliegue y se revelan con el scroll.
+- En escritorio, el arco se dibuja de izquierda a derecha sobre la foto y el panel aparece a la derecha; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
+- En móvil, el arco y el panel (condensado: solo la celda Patrimonio) están bajo el pliegue y se revelan con el scroll.
 - Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados; en Prueba social, los dos testimonios se asientan uno tras otro; en Precios, el modelo y la nota de la app suben uno tras otro; en FAQ, las preguntas se asientan al entrar y el acordeón abre y cierra con una transición de altura; en el Cierre, el panel del formulario sube al entrar y el botón se eleva levemente al pasar el cursor (sin elevación con movimiento reducido). El footer no se anima. Las imágenes no se animan (salvo el fundido de carga); en el Hero, el arco se dibuja sobre la imagen con la entrada.
 - Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
 - La FAQ usa `<details name="faq">`: sin JavaScript o con movimiento reducido el navegador ya mantiene una sola pregunta abierta; con movimiento, el script quita `name` y hace la transición y la exclusividad.
