@@ -44,6 +44,7 @@ src/
   layouts/Base.astro  <head>, SEO es-MX, favicon, manifest, cabecera y <main>
   lib/motion.ts       Lenis + GSAP/ScrollTrigger; respeta prefers-reduced-motion
   lib/brand.ts        Trazo del arco del logotipo, compartido por las secciones
+  components/Header.astro  Cabecera sticky: logotipo, anclas a las secciones, CTA y menú móvil
   components/Hero.astro
   components/Problema.astro
   components/Diferenciadores.astro
@@ -63,6 +64,7 @@ src/
 scripts/imagenes.mjs      Pipeline con sharp (fuentes → public/img/, no se versiona)
   styles/mockup.css   Mini-mockups de la app (estilo del panel del Hero, datos ficticios)
   pages/index.astro   Monta Hero, Problema, Diferenciadores, Cómo funciona, Funciones, Coach, Confianza, Prueba social, Precios, FAQ y Cierre (el footer va en Base.astro)
+tests/header.spec.ts  Pruebas de la cabecera (sticky, anclas, transparente a sólida, menú móvil, a11y, sin CLS)
 tests/hero.spec.ts    Pruebas de Playwright del Hero
 tests/secciones.spec.ts  Pruebas de Problema, Diferenciadores y movimiento
 tests/pasos-funciones.spec.ts  Pruebas de Cómo funciona y Funciones
@@ -143,13 +145,22 @@ Todo el espaciado vertical sale de tokens en `src/styles/tokens.css`; las seccio
 - `--wc-head-gap`: del titular de sección a su contenido.
 - `--wc-row-pad`: aire vertical de cada fila en listas tipo libro de cuentas.
 
+## Cabecera
+
+- Sticky y en el flujo: ocupa siempre su alto (`--wc-header-h`: 64, 72 y 80 px), así que fijarse no mueve nada.
+- Logotipo reducido a 240 px desde 520 px de ancho; por debajo, el icono de la app, como pide la guía de TI. El enlace del logo se llama «WealthCoach, inicio».
+- Enlaces: Cómo funciona (`#como-funciona`), La app (`#la-app`, Funciones), Confianza (`#confianza`), Precios (`#precios`) y Preguntas (`#preguntas`, FAQ), más el CTA «Quiero mi lugar» (`#prerregistro`). En la barra desde 1080 px; por debajo, logo, CTA y hamburguesa con un panel que se cierra al elegir, con Esc o al tocar fuera.
+- Arriba de todo es transparente sobre el marfil con el que arranca el Hero; al hacer scroll pasa a marfil sólido con sombra sutil y enlaces en verde de marca. Sin JavaScript queda sólida y en móvil muestra el logo y el CTA.
+- El enlace de la sección a la vista lleva `aria-current="true"` y un subrayado.
+- Las anclas aterrizan bajo la cabecera con `scroll-padding-top`, que leen tanto el scroll nativo como Lenis.
+
 ## Movimiento
 
 - Al cargar, el titular sube línea por línea y el texto aparece después.
 - En escritorio, el arco se dibuja de izquierda a derecha sobre la foto y el panel aparece a la derecha; cuentas y metas se despliegan después, por tiempo y no por scroll, así que el panel queda completo unos 2 s después de cargar.
 - En móvil, el arco y el panel (condensado: solo la celda Patrimonio) están bajo el pliegue y se revelan con el scroll.
 - Una idea de movimiento por sección, una sola vez al entrar en vista: en El problema, el arco se dibuja y la frase de cierre aparece bajo él; en Diferenciadores, cada motivo se asienta sobre su línea, que se traza de izquierda a derecha; en Cómo funciona, la línea que une los pasos se traza y cada paso aparece al llegar a él; en Funciones, cada celda del bento se asienta al entrar en vista; en Coach, aparece la pregunta y el Coach escribe la respuesta (sin cambiar el tamaño de la burbuja); en Confianza, los tres sellos aparecen escalonados; en Prueba social, los dos testimonios se asientan uno tras otro; en Precios, el modelo y la nota de la app suben uno tras otro; en FAQ, las preguntas se asientan al entrar y el acordeón abre y cierra con una transición de altura; en el Cierre, el panel del formulario sube al entrar y el botón se eleva levemente al pasar el cursor (sin elevación con movimiento reducido). El footer no se anima. Las imágenes no se animan (salvo el fundido de carga); en el Hero, el arco se dibuja sobre la imagen con la entrada.
-- Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones. Sin JavaScript, todo el contenido es visible.
+- Al elegir un ancla, Lenis lleva a la sección con scroll suave. Con `prefers-reduced-motion: reduce` no hay Lenis ni animaciones: el ancla salta directo y la cabecera cambia de estado sin transición. Sin JavaScript, todo el contenido es visible.
 - La FAQ usa `<details name="faq">`: sin JavaScript o con movimiento reducido el navegador ya mantiene una sola pregunta abierta; con movimiento, el script quita `name` y hace la transición y la exclusividad.
 
 ## Cumplimiento

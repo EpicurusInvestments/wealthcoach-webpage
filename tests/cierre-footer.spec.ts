@@ -218,7 +218,7 @@ test.describe('Footer legal', () => {
 test('la página termina en FAQ, Cierre y el footer', async ({ page }) => {
   await page.goto('/');
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id));
-  expect(ids.slice(-2)).toEqual(['faq', 'prerregistro']);
+  expect(ids.slice(-2)).toEqual(['preguntas', 'prerregistro']);
   // El footer va fuera de <main>, al final del documento.
   await expect(page.locator('body > footer')).toHaveCount(1);
   await expect(page.locator('main footer')).toHaveCount(0);

@@ -130,7 +130,7 @@ test.describe('Precios', () => {
 test.describe('FAQ', () => {
   test('publica exactamente las 8 preguntas aprobadas, con sus respuestas', async ({ page }) => {
     await page.goto('/');
-    const section = await revealSection(page, '#faq');
+    const section = await revealSection(page, '#preguntas');
 
     await expect(section.locator('summary')).toHaveText(FAQ.map((item) => item.q));
     await expect(section.locator('.faq__answer')).toHaveText(FAQ.map((item) => item.a));
@@ -138,7 +138,7 @@ test.describe('FAQ', () => {
 
   test('no incluye las preguntas pendientes', async ({ page }) => {
     await page.goto('/');
-    const text = (await page.locator('#faq').innerText()).toLowerCase();
+    const text = (await page.locator('#preguntas').innerText()).toLowerCase();
     for (const pending of ['monto mínimo', 'mínimo', 'impuesto', 'qué pasa con mis datos', 'mis datos']) {
       expect(text, `la FAQ no debe incluir «${pending}»`).not.toContain(pending);
     }
@@ -146,7 +146,7 @@ test.describe('FAQ', () => {
 
   test('es un acordeón accesible: una pregunta abierta a la vez, con teclado', async ({ page }) => {
     await page.goto('/');
-    const section = await revealSection(page, '#faq');
+    const section = await revealSection(page, '#preguntas');
     const items = section.locator('details');
     const summaries = section.locator('summary');
 
@@ -179,7 +179,7 @@ test.describe('FAQ', () => {
 
   test('la queja lleva teléfono y correo como enlaces', async ({ page }) => {
     await page.goto('/');
-    const section = await revealSection(page, '#faq');
+    const section = await revealSection(page, '#preguntas');
     await section.locator('summary').last().click();
     await expect(section.getByText(FAQ[7].a)).toBeVisible();
     await expect(section.getByRole('link', { name: '55 5280-1216' })).toHaveAttribute('href', 'tel:+525552801216');
@@ -191,14 +191,14 @@ test.describe('FAQ', () => {
 
   test('sin desbordamiento horizontal ni términos prohibidos', async ({ page }) => {
     await page.goto('/');
-    await revealSection(page, '#faq');
+    await revealSection(page, '#preguntas');
     await expectNoHorizontalOverflow(page);
-    await expectNoForbiddenTerms(page, '#faq');
+    await expectNoForbiddenTerms(page, '#preguntas');
   });
 
   test('captura de pantalla con la primera pregunta abierta', async ({ page }, testInfo) => {
     await page.goto('/');
-    const section = await revealSection(page, '#faq');
+    const section = await revealSection(page, '#preguntas');
     await section.locator('summary').first().click();
     await expect(section.getByText(FAQ[0].a)).toBeVisible();
     await page.waitForTimeout(600);
@@ -210,7 +210,7 @@ test('el orden de la página sigue con Confianza, Prueba social, Precios y FAQ',
   await page.goto('/');
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id));
   const start = ids.indexOf('confianza');
-  expect(ids.slice(start, start + 4)).toEqual(['confianza', 'prueba-social', 'precios', 'faq']);
+  expect(ids.slice(start, start + 4)).toEqual(['confianza', 'prueba-social', 'precios', 'preguntas']);
 });
 
 test('sin JavaScript, la FAQ funciona con details nativo y el resto se lee completo', async ({ browser }) => {
@@ -221,7 +221,7 @@ test('sin JavaScript, la FAQ funciona con details nativo y el resto se lee compl
   await expect(page.locator('#prueba-social [data-quote]').first()).toBeVisible();
   await expect(page.locator('#precios .price__model')).toBeVisible();
 
-  const faq = page.locator('#faq');
+  const faq = page.locator('#preguntas');
   await expect(faq.locator('summary')).toHaveText(FAQ.map((item) => item.q));
   await faq.locator('summary').nth(1).click();
   await expect(faq.getByText(FAQ[1].a)).toBeVisible();
@@ -235,7 +235,7 @@ test('sin JavaScript, la FAQ funciona con details nativo y el resto se lee compl
 test('con movimiento reducido, las tres secciones quedan completas sin animar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const id of ['#prueba-social', '#precios', '#faq']) {
+  for (const id of ['#prueba-social', '#precios', '#preguntas']) {
     await expect(page.locator(id)).toHaveAttribute('data-revealed', 'done');
   }
 
@@ -244,7 +244,7 @@ test('con movimiento reducido, las tres secciones quedan completas sin animar', 
   await page.locator('#precios').scrollIntoViewIfNeeded();
   for (const line of await page.locator('[data-price-line]').all()) await expect(line).toBeVisible();
 
-  const faq = page.locator('#faq');
+  const faq = page.locator('#preguntas');
   await faq.scrollIntoViewIfNeeded();
   await faq.locator('summary').nth(3).click();
   await expect(faq.getByText(FAQ[3].a)).toBeVisible();

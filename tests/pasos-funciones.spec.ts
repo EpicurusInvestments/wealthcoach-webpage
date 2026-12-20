@@ -60,7 +60,7 @@ test.describe('Cómo funciona', () => {
 test.describe('Funciones del producto', () => {
   test('muestra el titular, las cinco funciones y el servicio de inversión', async ({ page }) => {
     await page.goto('/');
-    const section = await revealSection(page, '#funciones');
+    const section = await revealSection(page, '#la-app');
 
     await expect(section.getByRole('heading', { level: 2 })).toHaveText('Una vista completa de tu vida financiera.');
     await expect(section.locator('.tile__title')).toHaveText([
@@ -86,7 +86,7 @@ test.describe('Funciones del producto', () => {
 
   test('los mockups usan datos ficticios consistentes y llevan la etiqueta', async ({ page }) => {
     await page.goto('/');
-    const section = await revealSection(page, '#funciones');
+    const section = await revealSection(page, '#la-app');
     const mocks = section.locator('figure.mock');
     await expect(mocks).toHaveCount(5);
     for (let i = 0; i < 5; i++) await expect(mocks.nth(i)).toContainText(TAG);
@@ -106,7 +106,7 @@ test.describe('Funciones del producto', () => {
 
   test('el Portafolio muestra valor y peso, sin P&L ni rendimientos', async ({ page }) => {
     await page.goto('/');
-    const portfolio = (await revealSection(page, '#funciones')).locator('[data-portafolio]');
+    const portfolio = (await revealSection(page, '#la-app')).locator('[data-portafolio]');
     const text = await portfolio.innerText();
 
     for (const ticker of ['VOO', 'QQQ', 'AAPL']) expect(text).toContain(ticker);
@@ -124,14 +124,14 @@ test.describe('Funciones del producto', () => {
 
   test('sin desbordamiento horizontal ni términos prohibidos', async ({ page }) => {
     await page.goto('/');
-    await revealSection(page, '#funciones');
+    await revealSection(page, '#la-app');
     await expectNoHorizontalOverflow(page);
-    await expectNoForbiddenTerms(page, '#funciones');
+    await expectNoForbiddenTerms(page, '#la-app');
   });
 
   test('captura de pantalla', async ({ page }, testInfo) => {
     await page.goto('/');
-    const section = await revealSection(page, '#funciones');
+    const section = await revealSection(page, '#la-app');
     await section.screenshot({ path: `${SHOTS}/funciones-${testInfo.project.name}.png` });
   });
 });
@@ -140,7 +140,7 @@ test('con movimiento reducido, Cómo funciona y Funciones quedan visibles sin an
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('#como-funciona')).toHaveAttribute('data-revealed', 'done');
-  await expect(page.locator('#funciones')).toHaveAttribute('data-revealed', 'done');
+  await expect(page.locator('#la-app')).toHaveAttribute('data-revealed', 'done');
   await expect(page.locator('.step').last()).toBeVisible();
   await expect(page.locator('[data-tile]').last()).toBeVisible();
 });

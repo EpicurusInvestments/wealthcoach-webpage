@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
 import '../styles/mockup.css';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -62,11 +63,7 @@ const ogImage = Astro.site ? new URL('/iconos/WC_app_oscuro_1024px.png', Astro.s
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    <header class="masthead wrap">
-      <a class="masthead__home" href="/" aria-label="WealthCoach, inicio">
-        <img src="/brand/WC_O5_reducido_color.svg" alt="" width="240" height="84" />
-      </a>
-    </header>
+    <Header />
     <main id="contenido">
       <slot />
     </main>
@@ -78,30 +75,5 @@ const ogImage = Astro.site ? new URL('/iconos/WC_app_oscuro_1024px.png', Astro.s
   html,
   body {
     overflow-x: clip;
-  }
-</style>
-
-<style>
-  .masthead {
-    padding-block: var(--wc-space-5) 0;
-  }
-
-  .masthead__home {
-    display: inline-block;
-    border-radius: var(--wc-radius-control);
-  }
-
-  /* La guía de TI fija el logotipo reducido en 240 px como mínimo. */
-  .masthead__home img {
-    width: 240px;
-    height: auto;
-  }
-
-  /* Móvil y tableta: logotipo centrado. En escritorio queda alineado a la izquierda. */
-  @media (max-width: 959.98px) {
-    .masthead {
-      display: flex;
-      justify-content: center;
-    }
   }
 </style>
